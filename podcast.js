@@ -1,6 +1,7 @@
-// ===== LEARN CHINESE HSK 1 - UPDATE 2.2.1 (FULL-SCREEN PODCAST PLAYER & NO AUTO-SCROLL) =====
+// ===== LEARN CHINESE HSK 1 - UPDATE 2.2.2 (FIX IOS CHINESE VOICE + ONLINE MP3 FALLBACK) =====
 (function () {
   const POD_SETTINGS_KEY = 'hsk1_kids_podcast_v1';
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
   const POD_TEXT = {
     vi: {
@@ -32,6 +33,8 @@
       optShuffleOff: '🔀 Trộn: Tắt',
       optLoopOn: '🔂 Lặp list: Bật',
       optLoopOff: '🔂 Lặp list: Tắt',
+      optVoiceAuto: '🔊 Giọng Trung: Tự động',
+      optVoiceOnline: '🌐 Giọng Trung: Online',
       queueTitle: (n) => `📋 Danh sách phát (${n} mục — chạm để nhảy tới)`,
       emptyList: 'Danh sách này chưa có từ nào!',
       rewardToast: '🌟 Tuyệt vời! Bé vừa nghe trọn tập Podcast (+1 ⭐)!'
@@ -65,6 +68,8 @@
       optShuffleOff: '🔀 Shuffle: Off',
       optLoopOn: '🔂 Loop: On',
       optLoopOff: '🔂 Loop: Off',
+      optVoiceAuto: '🔊 ZH Voice: Auto',
+      optVoiceOnline: '🌐 ZH Voice: Online',
       queueTitle: (n) => `📋 Playlist (${n} items — tap to jump)`,
       emptyList: 'No items in this playlist yet!',
       rewardToast: '🌟 Awesome! You finished a Podcast episode (+1 ⭐)!'
@@ -81,6 +86,8 @@
   let wakeLockRef = null;
   let sessionListenedIds = new Set();
   let currentStatusText = '';
+  let cachedVoices = [];
+  let podAudio = null;
 
   const $id = (id) => document.getElementById(id);
 
@@ -101,7 +108,7 @@
   }
 
   function loadPodSettings() {
-    const def = { zhRepeats: 2, readMeaning: true, slowSpeed: false, shuffle: false, loop: false };
+    const def = { zhRepeats: 2, readMeaning: true, slowSpeed: false, shuffle: false, loop: false, zhVoiceMode: 'auto' };
     try {
       const raw = localStorage.getItem(POD_SETTINGS_KEY);
       if (!raw) return def;
@@ -111,7 +118,8 @@
         readMeaning: p.readMeaning !== false,
         slowSpeed: !!p.slowSpeed,
         shuffle: !!p.shuffle,
-        loop: !!p.loop
+        loop: !!p.loop,
+        zhVoiceMode: p.zhVoiceMode === 'online' ? 'online' : 'auto'
       };
     } catch (e) {
       return def;
@@ -129,6 +137,233 @@
       [c[i], c[j]] = [c[j], c[i]];
     }
     return c;
+  }
+
+  // ===== BỘ CHỌN GIỌNG ĐỌC CHUẨN IOS + AUDIO ONLINE DỰ PHÒNG =====
+  function refreshVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    try {
+      const v = window.speechSynthesis.getVoices();
+      if (v && v.length) cachedVoices = v;
+    } catch (e) {}
+    return cachedVoices;
+  }
+
+  if ('speechSynthesis' in window) {
+    refreshVoices();
+    try {
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    } catch (e) {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+  }
+
+  function pickBestVoice(langCode) {
+    const list = refreshVoices();
+    if (!list.length) return null;
+    const lower = String(langCode || '').toLowerCase();
+
+    if (lower.startsWith('zh')) {
+      return (
+        list.find((v) => /zh[-_](cn|hans)/i.test(v.lang) && /tingting|yu-?shu|li-?mu/i.test(v.name)) ||
+        list.find((v) => /zh[-_](cn|hans)/i.test(v.lang)) ||
+        list.find((v) => /zh[-_](tw|hk|hant)/i.test(v.lang)) ||
+        list.find((v) => /^zh/i.test(v.lang)) ||
+        list.find((v) => /chinese|mandarin|tingting|meijia|sinji/i.test(v.name)) ||
+        null
+      );
+    }
+
+    const prefix = lower.split('-')[0];
+    return (
+      list.find((v) => v.lang && v.lang.toLowerCase().replace('_', '-') === lower) ||
+      list.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) ||
+      null
+    );
+  }
+
+  function ensurePodAudio() {
+    if (!podAudio) {
+      podAudio = new Audio();
+      podAudio.preload = 'auto';
+      podAudio.setAttribute('playsinline', '');
+    }
+    return podAudio;
+  }
+
+  function unlockAudioForIOS() {
+    try {
+      const a = ensurePodAudio();
+      if (!a.__unlocked) {
+        a.src = SILENT_WAV;
+        const p = a.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => { a.pause(); a.__unlocked = true; }).catch(() => {});
+        } else {
+          a.__unlocked = true;
+        }
+      }
+    } catch (e) {}
+    try {
+      if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+    } catch (e) {}
+  }
+
+  function stopPodAudioOnly() {
+    if (!podAudio) return;
+    try {
+      podAudio.onended = null;
+      podAudio.onerror = null;
+      podAudio.pause();
+    } catch (e) {}
+  }
+
+  function playChineseOnlineAudio(text, slow, token, onDone) {
+    if (token !== playToken) return;
+    const a = ensurePodAudio();
+    let settled = false;
+    let wd = null;
+
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      if (wd) clearTimeout(wd);
+      a.onended = null;
+      a.onerror = null;
+      if (token === playToken && onDone) onDone(ok);
+    };
+
+    try {
+      a.pause();
+      a.onended = () => finish(true);
+      a.onerror = () => finish(false);
+      a.src = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&le=zh`;
+      a.playbackRate = slow ? 0.72 : 1.0;
+
+      const estMs = Math.max(4500, Math.min(14000, text.length * 520 + 2800));
+      wd = setTimeout(() => finish(false), estMs);
+
+      const p = a.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => finish(false));
+      }
+    } catch (e) {
+      finish(false);
+    }
+  }
+
+  function speakViaNativeSynth(text, langCode, rate, token, onResult) {
+    if (token !== playToken) return;
+    if (!('speechSynthesis' in window) || !text) {
+      if (onResult) onResult(false);
+      return;
+    }
+
+    const startSpeak = () => {
+      if (token !== playToken) return;
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      } catch (e) {}
+
+      const u = new SpeechSynthesisUtterance(text);
+      const voice = pickBestVoice(langCode);
+      if (voice) {
+        u.voice = voice;
+        u.lang = voice.lang || langCode;
+      } else {
+        u.lang = langCode;
+      }
+      u.rate = rate;
+      u.volume = 1;
+
+      const startedAt = Date.now();
+      let settled = false;
+      let wd = null;
+
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        if (wd) clearTimeout(wd);
+        if (token === playToken && onResult) onResult(ok);
+      };
+
+      u.onend = () => {
+        // Nếu iOS kết thúc quá nhanh (< 130ms) tức là đã bỏ qua âm thanh trong im lặng
+        const elapsed = Date.now() - startedAt;
+        finish(elapsed >= 130);
+      };
+      u.onerror = () => finish(false);
+
+      const estMs = Math.max(4000, Math.min(12000, text.length * 460 + 2200));
+      wd = setTimeout(() => finish(true), estMs);
+
+      window.speechSynthesis.speak(u);
+    };
+
+    // Chỉ gọi cancel() khi thực sự đang có câu khác đọc dở để tránh lỗi iOS nuốt tiếng
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      window.speechSynthesis.cancel();
+      stepTimer = setTimeout(startSpeak, 70);
+    } else {
+      startSpeak();
+    }
+  }
+
+  function speakSmart(text, langCode, rate, token, onComplete) {
+    if (token !== playToken) return;
+    const isZh = String(langCode || '').toLowerCase().startsWith('zh');
+
+    if (!isZh) {
+      speakViaNativeSynth(text, langCode, rate, token, () => {
+        if (token === playToken && onComplete) onComplete();
+      });
+      return;
+    }
+
+    // Chế độ Online: ưu tiên phát MP3 tiếng Trung chuẩn, lỗi mạng mới quay về giọng máy
+    if (podCfg.zhVoiceMode === 'online') {
+      playChineseOnlineAudio(text, podCfg.slowSpeed, token, (ok) => {
+        if (token !== playToken) return;
+        if (ok) {
+          if (onComplete) onComplete();
+        } else {
+          speakViaNativeSynth(text, 'zh-CN', rate, token, () => {
+            if (token === playToken && onComplete) onComplete();
+          });
+        }
+      });
+      return;
+    }
+
+    // Chế độ Tự động: nếu máy không có giọng tiếng Trung -> phát Online ngay;
+    // nếu máy có giọng nhưng iOS nuốt tiếng/lỗi -> tự nhảy sang Online
+    const zhVoice = pickBestVoice('zh-CN');
+    if (!zhVoice) {
+      playChineseOnlineAudio(text, podCfg.slowSpeed, token, (ok) => {
+        if (token !== playToken) return;
+        if (ok) {
+          if (onComplete) onComplete();
+        } else {
+          speakViaNativeSynth(text, 'zh-CN', rate, token, () => {
+            if (token === playToken && onComplete) onComplete();
+          });
+        }
+      });
+      return;
+    }
+
+    speakViaNativeSynth(text, 'zh-CN', rate, token, (ok) => {
+      if (token !== playToken) return;
+      if (ok) {
+        if (onComplete) onComplete();
+      } else {
+        playChineseOnlineAudio(text, podCfg.slowSpeed, token, () => {
+          if (token === playToken && onComplete) onComplete();
+        });
+      }
+    });
   }
 
   // ===== LẤY DỮ LIỆU CÁC DANH SÁCH PHÁT =====
@@ -149,7 +384,6 @@
     const lists = [];
     const allIslands = (typeof islandsData !== 'undefined' && Array.isArray(islandsData)) ? islandsData : [];
 
-    // 1. Từ đã học (fallback sang Màn 1 nếu chưa học thẻ nào)
     const learnedSet = new Set();
     if (typeof state !== 'undefined' && state && state.islandsProgress) {
       Object.values(state.islandsProgress).forEach((p) => {
@@ -171,7 +405,6 @@
       items: learnedItems
     });
 
-    // 2. Từ hay sai
     const mistakes = (typeof state !== 'undefined' && state && state.mistakeStats) ? state.mistakeStats : {};
     const missedItems = [];
     allIslands.forEach((isl) => {
@@ -189,7 +422,6 @@
       });
     }
 
-    // 3. Từ đã tra trong Từ điển
     try {
       const rawDict = localStorage.getItem('hsk1_kids_dict_v1');
       if (rawDict) {
@@ -204,7 +436,6 @@
       }
     } catch (e) {}
 
-    // 4. Toàn bộ 150 từ HSK 1
     const allWords = [];
     allIslands.forEach((isl) => {
       (isl.words || []).forEach((w) => allWords.push(normWord(w, isl.order)));
@@ -217,7 +448,6 @@
       });
     }
 
-    // 5. Kho câu giao tiếp HSK 1
     if (Array.isArray(window.HSK1_SENTENCES) && window.HSK1_SENTENCES.length) {
       const sentItems = window.HSK1_SENTENCES.map((s) => ({
         id: s.id,
@@ -235,7 +465,6 @@
       });
     }
 
-    // 6. Từng màn riêng biệt (Màn 1 -> Màn 15)
     allIslands.forEach((isl) => {
       const title = (isl.title && (isl.title[lang] || isl.title.vi)) || `#${isl.order}`;
       const stageWords = (isl.words || []).map((w) => normWord(w, isl.order));
@@ -265,7 +494,7 @@
     sessionListenedIds = new Set();
   }
 
-  // ===== GIỮ MÀN HÌNH SÁNG & QUẢN LÝ PHÁT ÂM THANH =====
+  // ===== GIỮ MÀN HÌNH SÁNG & QUẢN LÝ PHÁT =====
   async function requestWakeLock() {
     try {
       if ('wakeLock' in navigator && !wakeLockRef) {
@@ -291,49 +520,13 @@
       clearTimeout(stepTimer);
       stepTimer = null;
     }
-    if (window.speechSynthesis) {
+    stopPodAudioOnly();
+    if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
       window.speechSynthesis.cancel();
     }
     releaseWakeLock();
     currentStatusText = pdt().statusPaused;
     if (updateUI) updatePlayerStateUI();
-  }
-
-  function speakOnceWithWatchdog(text, langCode, rate, token, onComplete) {
-    if (token !== playToken) return;
-    if (!('speechSynthesis' in window) || !text) {
-      stepTimer = setTimeout(() => {
-        if (token === playToken && onComplete) onComplete();
-      }, 300);
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    stepTimer = setTimeout(() => {
-      if (token !== playToken) return;
-
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = langCode;
-      u.rate = rate;
-
-      let settled = false;
-      let watchdog = null;
-
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        if (watchdog) clearTimeout(watchdog);
-        if (token === playToken && onComplete) onComplete();
-      };
-
-      u.onend = finish;
-      u.onerror = finish;
-
-      const estMs = Math.max(3600, Math.min(12000, text.length * 460 + 2000));
-      watchdog = setTimeout(finish, estMs);
-
-      window.speechSynthesis.speak(u);
-    }, 80);
   }
 
   function updateMediaSession(item) {
@@ -355,13 +548,14 @@
 
   function playSinglePreview(item) {
     if (!item) return;
+    unlockAudioForIOS();
     const wasPlaying = isPlaying;
     stopPlayback(false);
     const token = ++playToken;
     const zhRate = podCfg.slowSpeed ? 0.56 : 0.84;
     currentStatusText = pdt().statusSpeakingZh(1, 1);
     updatePlayerStateUI();
-    speakOnceWithWatchdog(item.hanzi, 'zh-CN', zhRate, token, () => {
+    speakSmart(item.hanzi, 'zh-CN', zhRate, token, () => {
       if (wasPlaying) {
         startPlayingCurrent();
       } else {
@@ -375,12 +569,14 @@
     if (!playlistItems.length) return;
     if (currentIdx < 0 || currentIdx >= playlistItems.length) currentIdx = 0;
 
+    unlockAudioForIOS();
     playToken += 1;
     const myToken = playToken;
     if (stepTimer) {
       clearTimeout(stepTimer);
       stepTimer = null;
     }
+    stopPodAudioOnly();
 
     isPlaying = true;
     requestWakeLock();
@@ -403,7 +599,7 @@
       currentStatusText = pdt().statusSpeakingZh(repCount, totalReps);
       updatePlayerStateUI();
 
-      speakOnceWithWatchdog(item.hanzi, 'zh-CN', zhRate, myToken, () => {
+      speakSmart(item.hanzi, 'zh-CN', zhRate, myToken, () => {
         if (myToken !== playToken) return;
         if (repCount < totalReps) {
           stepTimer = setTimeout(runZhRep, 520);
@@ -422,7 +618,7 @@
         updatePlayerStateUI();
         stepTimer = setTimeout(() => {
           if (myToken !== playToken) return;
-          speakOnceWithWatchdog(meaningText, lang === 'en' ? 'en-US' : 'vi-VN', 0.94, myToken, () => {
+          speakSmart(meaningText, lang === 'en' ? 'en-US' : 'vi-VN', 0.94, myToken, () => {
             if (myToken !== playToken) return;
             scheduleAdvanceToNext();
           });
@@ -453,7 +649,7 @@
             updatePlayerStateUI();
           }
         }
-      }, 950);
+      }, 900);
     }
 
     runZhRep();
@@ -481,6 +677,7 @@
 
   function stepTrack(delta) {
     if (!playlistItems.length) return;
+    unlockAudioForIOS();
     const nextIdx = currentIdx + delta;
 
     if (nextIdx < 0) {
@@ -507,19 +704,19 @@
 
   function jumpToTrack(idx) {
     if (idx < 0 || idx >= playlistItems.length) return;
+    unlockAudioForIOS();
     currentIdx = idx;
     scrollPlayerToTop();
     startPlayingCurrent();
   }
 
-  // ===== CHÈN CSS (FULL-SCREEN WORD STAGE + KHÔNG TỰ KÉO XUỐNG) =====
+  // ===== CHÈN CSS =====
   function injectPodcastStyles() {
     const old = $id('update-2-2-pod-styles');
     if (old) old.remove();
     const style = document.createElement('style');
     style.id = 'update-2-2-pod-styles';
     style.textContent = `
-      /* Đồng bộ hoàn toàn với Thanh Menu Đáy (ui_nav.js) — hiển thị trong tab Luyện tập */
       #view-map.nav-tab-lessons #pod-hub-bar,
       #view-map.nav-tab-games #pod-hub-bar,
       #view-map.nav-tab-dict #pod-hub-bar {
@@ -551,7 +748,6 @@
       }
       .pod-hub-btn:active { transform: scale(0.97); }
 
-      /* Modal Podcast Full-Screen Feel trên iPhone */
       .pod-modal {
         z-index: 67;
         padding: 10px !important;
@@ -599,7 +795,6 @@
         -webkit-overflow-scrolling: touch;
       }
 
-      /* KHỐI NỘI DUNG TỪ CHIẾM TRỌN MÀN HÌNH (HERO STAGE) */
       .pod-hero-screen {
         min-height: calc(94vh - 86px);
         min-height: calc(94dvh - 86px);
@@ -671,13 +866,12 @@
         50% { height: 18px; }
       }
 
-      /* Thẻ chữ Hán giãn rộng chiếm trọng tâm màn hình */
       .pod-now-box {
         flex: 1;
-        min-height: 260px;
+        min-height: 250px;
         background: #FFFFFF;
         border-radius: 20px;
-        padding: 22px 16px;
+        padding: 20px 16px;
         margin-bottom: 12px;
         cursor: pointer;
         display: flex;
@@ -688,30 +882,30 @@
       }
       .pod-now-box:active { transform: scale(0.985); }
       .pod-now-icon {
-        font-size: 3.3rem;
+        font-size: 3.2rem;
         line-height: 1.1;
         margin-bottom: 8px;
       }
       .pod-now-hanzi {
-        font-size: 4rem;
+        font-size: 3.9rem;
         font-weight: 900;
         color: #1E1038;
         line-height: 1.15;
         word-break: break-word;
       }
       .pod-now-hanzi.long-text {
-        font-size: 2.1rem;
+        font-size: 2.05rem;
         line-height: 1.28;
       }
       .pod-now-pinyin {
-        font-size: 1.55rem;
+        font-size: 1.5rem;
         font-weight: 900;
         color: #C4126B;
         margin-top: 8px;
       }
       .pod-now-meaning {
         width: 100%;
-        font-size: 1.38rem;
+        font-size: 1.35rem;
         font-weight: 900;
         color: #2B1650;
         margin-top: 12px;
@@ -720,7 +914,7 @@
         line-height: 1.3;
       }
       .pod-now-submeaning {
-        font-size: 1.02rem;
+        font-size: 1rem;
         font-weight: 700;
         color: #7A689C;
         margin-top: 4px;
@@ -755,7 +949,6 @@
         flex-shrink: 0;
       }
 
-      /* Cụm nút Trước / Phát-Dừng / Tiếp theo */
       .pod-main-controls {
         display: grid;
         grid-template-columns: 1fr 1.25fr 1fr;
@@ -794,23 +987,20 @@
         box-shadow: 0 6px 20px rgba(0, 200, 83, 0.45);
       }
 
-      /* Thanh tùy chỉnh nhanh nằm gọn ngay đáy khung hình đầu tiên */
       .pod-opts-grid {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
         gap: 6px;
         margin-bottom: 6px;
         flex-shrink: 0;
       }
       .pod-opt-chip {
-        flex: 1;
-        min-width: 112px;
         border: 1.5px solid #DFCEF7;
         background: #F7F2FF;
         color: #463269;
-        font-size: 0.76rem;
+        font-size: 0.74rem;
         font-weight: 800;
-        padding: 8px 8px;
+        padding: 8px 6px;
         border-radius: 11px;
         cursor: pointer;
       }
@@ -828,7 +1018,6 @@
         flex-shrink: 0;
       }
 
-      /* PHẦN PHỤ NẰM BÊN DƯỚI (ĐỔI DANH SÁCH & DANH SÁCH TẬP) */
       .pod-below-section {
         margin-top: 14px;
         padding-top: 14px;
@@ -917,7 +1106,6 @@
     document.head.appendChild(style);
   }
 
-  // ===== NÚT MỞ PODCAST TRONG TAB LUYỆN TẬP =====
   function ensurePodcastHubBtn() {
     if ($id('pod-hub-bar')) return true;
     const islandList = $id('island-list');
@@ -939,7 +1127,6 @@
     if (btn) btn.textContent = pdt().hubBtn;
   }
 
-  // ===== MODAL PODCAST =====
   function ensurePodcastModal() {
     if ($id('modal-podcast')) return;
     const modal = document.createElement('div');
@@ -955,7 +1142,6 @@
         <div id="pod-toast" class="pod-toast hidden"></div>
 
         <div id="pod-scroll-area" class="pod-scroll-area">
-          <!-- KHỐI CHÍNH CHIẾM TRỌN MÀN HÌNH -->
           <div class="pod-hero-screen">
             <div id="pod-stage-card" class="pod-stage-card">
               <div class="pod-stage-top">
@@ -990,12 +1176,12 @@
               <button id="pod-opt-speed" class="pod-opt-chip" type="button"></button>
               <button id="pod-opt-shuffle" class="pod-opt-chip" type="button"></button>
               <button id="pod-opt-loop" class="pod-opt-chip" type="button"></button>
+              <button id="pod-opt-voice" class="pod-opt-chip" type="button"></button>
             </div>
 
             <div id="pod-scroll-hint" class="pod-scroll-hint"></div>
           </div>
 
-          <!-- PHẦN CHỌN DANH SÁCH & DANH SÁCH TẬP NẰM DƯỚI -->
           <div class="pod-below-section">
             <div id="pod-pl-label" class="pod-pl-label"></div>
             <select id="pod-pl-select" class="pod-pl-select"></select>
@@ -1071,10 +1257,17 @@
       renderOptionChips();
       updatePlayerStateUI();
     });
+
+    $id('pod-opt-voice').addEventListener('click', () => {
+      podCfg.zhVoiceMode = podCfg.zhVoiceMode === 'online' ? 'auto' : 'online';
+      savePodSettings();
+      renderOptionChips();
+    });
   }
 
   function openPodcastModal() {
     ensurePodcastModal();
+    refreshVoices();
     loadSelectedPlaylist(false);
     currentStatusText = pdt().statusPaused;
     $id('modal-podcast').classList.remove('hidden');
@@ -1084,7 +1277,7 @@
   }
 
   function renderAllPodcastUI() {
-    $id('pod-modal-title').innerHTML = `${pdt().modalTitle}<span class="pod-version-pill">v2.2.1</span>`;
+    $id('pod-modal-title').innerHTML = `${pdt().modalTitle}<span class="pod-version-pill">v2.2.2</span>`;
     $id('pod-pl-label').textContent = pdt().playlistLabel;
     $id('pod-scroll-hint').textContent = pdt().scrollBelowHint;
 
@@ -1115,6 +1308,7 @@
     const spdBtn = $id('pod-opt-speed');
     const shufBtn = $id('pod-opt-shuffle');
     const loopBtn = $id('pod-opt-loop');
+    const voiceBtn = $id('pod-opt-voice');
 
     if (repBtn) {
       repBtn.textContent = pdt().optRep(podCfg.zhRepeats);
@@ -1135,6 +1329,10 @@
     if (loopBtn) {
       loopBtn.textContent = podCfg.loop ? pdt().optLoopOn : pdt().optLoopOff;
       loopBtn.classList.toggle('on', podCfg.loop);
+    }
+    if (voiceBtn) {
+      voiceBtn.textContent = podCfg.zhVoiceMode === 'online' ? pdt().optVoiceOnline : pdt().optVoiceAuto;
+      voiceBtn.classList.toggle('on', podCfg.zhVoiceMode === 'online');
     }
   }
 
@@ -1231,7 +1429,6 @@
     });
   }
 
-  // ĐÃ BỎ row.scrollIntoView() để màn hình đứng yên hoàn toàn khi tự động chuyển từ mới
   function highlightActiveQueueRow() {
     document.querySelectorAll('#pod-queue-list .pod-q-row').forEach((row) => {
       const idx = Number(row.dataset.idx);
@@ -1242,7 +1439,6 @@
     });
   }
 
-  // ===== KHỞI TẠO =====
   function initPodcastAddon() {
     injectPodcastStyles();
 
