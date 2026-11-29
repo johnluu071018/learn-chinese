@@ -1927,7 +1927,7 @@ function handleQuizAnswer(clickedBtn, chosenWord, correctWord) {
 function showQuizResult() {
   showView('result');
   const total = quizQuestions.length;
-  const passScore = Math.min(currentIsland.passScore || 4, total);
+  const passScore = total;
   const passed = quizScore >= passScore;
   const prog = getIslandProgress(currentIsland.id);
 
