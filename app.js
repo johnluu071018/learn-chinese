@@ -1,26 +1,44 @@
 const STORAGE_KEY = 'hsk1_kids_pwa_v1';
 
+const STAGE_IMAGES = {
+  1: './images/1.jpg',
+  2: './images/2.jpg',
+  3: './images/3.jpg',
+  4: './images/04.jpg',
+  5: './images/05.jpg',
+  6: './images/06.jpg',
+  7: './images/07.jpg',
+  8: './images/08.jpg',
+  9: './images/09.jpg',
+  10: './images/10.png',
+  11: './images/11.jpg',
+  12: './images/12.jpg',
+  13: './images/13.jpg',
+  14: './images/14.jpg',
+  15: './images/15.jpg'
+};
+
 const UI_TEXT = {
   vi: {
-    appTitle: 'Đảo Tiếng Trung',
-    mapSubtitle: 'Hoàn thành bài học & kiểm tra để mở đảo mới nhé!',
-    islandPrefix: 'Đảo',
-    statusDone: '✅ Đã hoàn thành',
-    statusLocked: '🔒 Chưa mở khóa',
+    appTitle: 'Học Tiếng Trung',
+    mapSubtitle: 'Hoàn thành bài học & kiểm tra để mở khóa nhân vật mới nhé!',
+    stagePrefix: 'Màn',
+    statusDone: '✅ Hoàn thành',
+    statusLocked: '🔒 Chưa mở',
     statusProgress: (done, total) => `📖 Đã học ${done}/${total}`,
     speakZh: '🔊 Nghe tiếng Trung',
     traceBtn: '✏️ Tập tô',
     quizLocked: (done, total) => `🔒 Xem hết thẻ để mở Kiểm tra (${done}/${total})`,
-    quizReady: '🎯 Thử thách mở đảo mới!',
+    quizReady: '🎯 Thử thách mở màn mới!',
     quizListenPrompt: '🎧 Nghe và chọn đáp án đúng',
     quizCorrect: '🎉 Chính xác! Giỏi quá!',
     quizWrong: '💡 Gần đúng rồi, nhớ từ này nhé!',
-    resultPassTitle: 'Tuyệt vời! Đảo mới đã mở!',
-    resultAllDoneTitle: 'Xuất sắc! Bé đã chinh phục xong HSK 1!',
+    resultPassTitle: 'Tuyệt vời! Nhân vật mới đã mở!',
+    resultAllDoneTitle: 'Xuất sắc! Bé đã chinh phục hết HSK 1!',
     resultFailTitle: 'Gần được rồi! Ôn lại chút rồi thử lại nhé',
     reviewHeader: 'Các từ cần ôn lại:',
     retryBtn: '🔄 Làm lại',
-    mapBtn: '🗺️ Về Bản Đồ',
+    mapBtn: '🏠 Về Trang Chủ',
     traceDemo: '👀 Xem nét mẫu',
     traceReset: '🔄 Tô lại',
     traceHint: 'Dùng ngón tay hoặc bút tô theo nét mờ nhé!',
@@ -30,17 +48,17 @@ const UI_TEXT = {
     parentMath: (a, b) => `Giải phép tính để mở: ${a} + ${b} = ?`,
     parentUnlockBtn: 'Mở',
     parentWrongMath: 'Kết quả chưa đúng, thử lại nhé!',
-    parentUnlockAll: '🔓 Mở tất cả đảo',
+    parentUnlockAll: '🔓 Mở tất cả màn',
     parentReset: '🗑️ Đặt lại tiến độ',
     parentResetConfirm: 'Bạn có chắc muốn xóa toàn bộ tiến độ và sao của bé không?',
     parentOpened: 'Đang mở',
     parentClosed: 'Đang khóa',
-    lockedAlert: 'Bé hãy hoàn thành đảo trước để mở khóa đảo này nhé!'
+    lockedAlert: 'Bé hãy hoàn thành màn trước để mở khóa nhân vật này nhé!'
   },
   en: {
-    appTitle: 'Chinese Islands',
-    mapSubtitle: 'Finish the lesson & quiz to unlock the next island!',
-    islandPrefix: 'Island',
+    appTitle: 'Learn Chinese',
+    mapSubtitle: 'Finish the lesson & quiz to unlock the next character!',
+    stagePrefix: 'Stage',
     statusDone: '✅ Completed',
     statusLocked: '🔒 Locked',
     statusProgress: (done, total) => `📖 Learned ${done}/${total}`,
@@ -51,12 +69,12 @@ const UI_TEXT = {
     quizListenPrompt: '🎧 Listen and pick the match',
     quizCorrect: '🎉 Awesome! Correct!',
     quizWrong: '💡 Almost! Remember this one!',
-    resultPassTitle: 'Awesome! New Island Unlocked!',
+    resultPassTitle: 'Awesome! New Character Unlocked!',
     resultAllDoneTitle: 'Amazing! You completed all HSK 1!',
     resultFailTitle: "Almost there! Let's review and try again",
     reviewHeader: 'Words to review:',
     retryBtn: '🔄 Try Again',
-    mapBtn: '🗺️ Island Map',
+    mapBtn: '🏠 Home',
     traceDemo: '👀 Watch Demo',
     traceReset: '🔄 Reset',
     traceHint: 'Trace the strokes with your finger or pencil!',
@@ -71,7 +89,7 @@ const UI_TEXT = {
     parentResetConfirm: 'Are you sure you want to reset all progress and stars?',
     parentOpened: 'Unlocked',
     parentClosed: 'Locked',
-    lockedAlert: 'Finish the previous island to unlock this one!'
+    lockedAlert: 'Finish the previous stage to unlock this character!'
   }
 };
 
@@ -145,7 +163,11 @@ function getIslandProgress(islandId) {
   return state.islandsProgress[islandId];
 }
 
-// ===== PHÁT ÂM (Ưu tiên file mp3 nếu có, tự fallback sang giọng hệ thống iOS) =====
+function getStageImage(order) {
+  return STAGE_IMAGES[order] || null;
+}
+
+// ===== PHÁT ÂM (Ưu tiên file mp3 nếu có, tự dùng giọng hệ thống iOS) =====
 function speakText(text, langCode = 'zh-CN', rate = 0.85) {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
@@ -201,7 +223,7 @@ function updateHeaderUI() {
   }
 }
 
-// ===== MÀN HÌNH 1: BẢN ĐỒ ĐẢO =====
+// ===== MÀN HÌNH 1: DANH SÁCH 15 MÀN CHƠI & NHÂN VẬT =====
 function renderMap() {
   showView('map');
   $('map-subtitle').textContent = t().mapSubtitle;
@@ -216,6 +238,7 @@ function renderMap() {
     const prog = getIslandProgress(island.id);
     const totalWords = island.words.length;
     const learnedCount = prog.learnedIds.length;
+    const imgSrc = getStageImage(island.order);
 
     const card = document.createElement('button');
     card.className = 'island-card';
@@ -229,9 +252,18 @@ function renderMap() {
       statusText = t().statusProgress(learnedCount, totalWords);
     }
 
+    const avatarHtml = imgSrc
+      ? `
+        <div class="char-avatar-wrap">
+          <img class="char-avatar" src="${imgSrc}" alt="${island.title.en}" onerror="this.style.display='none'" />
+          ${isUnlocked ? '' : '<span class="lock-badge">🔒</span>'}
+        </div>
+      `
+      : (isUnlocked ? island.icon : '🔒');
+
     card.innerHTML = `
-      <span class="island-order">${t().islandPrefix} ${island.order}</span>
-      <div class="island-icon">${isUnlocked ? island.icon : '🔒'}</div>
+      <span class="island-order">${t().stagePrefix} ${island.order}</span>
+      <div class="island-icon">${avatarHtml}</div>
       <div class="island-title">${island.title[state.lang] || island.title.vi}</div>
       <div class="island-status">${statusText}</div>
     `;
@@ -357,9 +389,9 @@ function initHanziWriter() {
     padding: 12,
     showOutline: true,
     showCharacter: false,
-    strokeColor: '#2B2D42',
-    outlineColor: '#D9CEB8',
-    drawingColor: '#FF9F1C',
+    strokeColor: '#1E1038',
+    outlineColor: '#D6C7F7',
+    drawingColor: '#FF2E93',
     drawingWidth: 22,
     showHintAfterMisses: 2,
     highlightOnComplete: true
@@ -411,14 +443,12 @@ function renderQuizQuestion() {
   $('quiz-progress-text').textContent = `${quizIndex + 1} / ${total}`;
   $('quiz-feedback').textContent = '';
 
-  // Xen kẽ 2 dạng câu hỏi: chẵn = nghe chọn hình/nghĩa; lẻ = nhìn chữ Hán + nghe chọn hình/nghĩa
   const showHanzi = quizIndex % 2 === 1;
   $('quiz-question-text').textContent = showHanzi ? word.hanzi : t().quizListenPrompt;
   $('quiz-question-text').style.fontSize = showHanzi ? '2.8rem' : '1.15rem';
 
   speakWordChinese(word);
 
-  // Tạo 4 đáp án (1 đúng + 3 nhiễu trong cùng đảo)
   const distractors = shuffle(
     currentIsland.words.filter((w) => w.id !== word.id)
   ).slice(0, 3);
@@ -452,14 +482,13 @@ function handleQuizAnswer(clickedBtn, chosenWord, correctWord) {
     clickedBtn.classList.add('correct');
     quizScore += 1;
     $('quiz-feedback').textContent = t().quizCorrect;
-    $('quiz-feedback').style.color = '#38B000';
+    $('quiz-feedback').style.color = '#00E676';
   } else {
     clickedBtn.classList.add('wrong');
     quizWrongWords.push(correctWord);
     $('quiz-feedback').textContent = t().quizWrong;
-    $('quiz-feedback').style.color = '#FF595E';
+    $('quiz-feedback').style.color = '#FF4D6D';
 
-    // Làm nổi bật đáp án đúng để bé ghi nhớ
     const correctLabel = correctWord.meaning[state.lang] || correctWord.meaning.vi;
     allBtns.forEach((b) => {
       if (b.querySelector('.opt-label').textContent === correctLabel) {
@@ -479,7 +508,7 @@ function handleQuizAnswer(clickedBtn, chosenWord, correctWord) {
   }, 1250);
 }
 
-// ===== MÀN HÌNH 4: KẾT QUẢ & MỞ KHÓA ĐẢO MỚI =====
+// ===== MÀN HÌNH 4: KẾT QUẢ & MỞ KHÓA NHÂN VẬT MỚI =====
 function showQuizResult() {
   showView('result');
   const total = quizQuestions.length;
@@ -505,14 +534,18 @@ function showQuizResult() {
     saveState();
     updateHeaderUI();
 
-    $('result-icon').textContent = '🎉';
+    const nextImg = hasNext ? getStageImage(nextOrder) : null;
+    if (nextImg) {
+      $('result-icon').innerHTML = `<img class="char-avatar" style="width:110px;height:110px;" src="${nextImg}" alt="New Character" />`;
+    } else {
+      $('result-icon').textContent = '🏆';
+    }
     $('result-title').textContent = hasNext ? t().resultPassTitle : t().resultAllDoneTitle;
   } else {
     $('result-icon').textContent = '💪';
     $('result-title').textContent = t().resultFailTitle;
   }
 
-  // Hiện danh sách từ bé làm nhầm để ôn nhanh
   const reviewBox = $('result-review');
   if (quizWrongWords.length > 0) {
     reviewBox.classList.remove('hidden');
@@ -567,7 +600,7 @@ function renderParentIslandList() {
 
     row.querySelector('button').addEventListener('click', () => {
       if (isUnlocked) {
-        if (island.order === 1) return; // Luôn mở Đảo 1
+        if (island.order === 1) return;
         state.unlockedIslands = state.unlockedIslands.filter((o) => o !== island.order);
       } else {
         state.unlockedIslands.push(island.order);
@@ -711,7 +744,6 @@ async function initApp() {
       '<p style="grid-column:1/-1;text-align:center;font-weight:700;">Chưa tìm thấy file data/hsk1.json. Hãy kiểm tra lại bước tạo dữ liệu nhé!</p>';
   }
 
-  // Đăng ký Service Worker cho chế độ PWA offline
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
