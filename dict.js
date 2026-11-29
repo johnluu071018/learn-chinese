@@ -1,4 +1,4 @@
-// ===== LEARN CHINESE HSK 1 - UPDATE 1.2 (2-IN-1 DICTIONARY & STUDY COLLECTION) =====
+// ===== LEARN CHINESE HSK 1 - UPDATE 1.2.1 (2-IN-1 DICTIONARY & STUDY COLLECTION) =====
 (function () {
   const DICT_STORAGE_KEY = 'hsk1_kids_dict_v1';
 
@@ -11,13 +11,14 @@
       tabSaved: (n) => `📚 Kho từ đã tra (${n})`,
       placeholder: 'Gõ tiếng Việt, Anh, Pinyin hoặc chữ Hán...',
       btnOnline: '🌐 Dịch',
-      hintIdle: 'Tra nhanh 150 từ HSK 1 (offline) hoặc bấm "🌐 Dịch" để tra mọi từ mới (VD: khủng long, trà sữa...).',
+      hintIdle: 'Tra nhanh 150 từ HSK 1 (offline) hoặc bấm "🌐 Dịch" để tra mọi từ mới (VD: khủng long, trà sữa, car...).',
       secLocal: (n) => `📚 Trong 150 từ HSK 1 (${n})`,
       secOnline: '🌐 Kết quả dịch Online',
       noLocal: 'Chưa có từ này trong 150 từ HSK 1.',
       promptOnline: (q) => `🌐 Bấm dịch online "${q}" (có nghe đọc & tập tô)`,
-      translating: '⏳ Đang dịch từ mới...',
+      translating: '⏳ Đang dịch sang tiếng Trung...',
       onlineErr: 'Không thể dịch lúc này. Hãy kiểm tra mạng Wi-Fi/4G rồi thử lại nhé!',
+      noHanziResult: 'Chưa tìm được chữ Hán phù hợp cho từ này. Bạn thử gõ rõ nghĩa hơn (VD: "xe hơi", "con mèo") nhé!',
       autoSavedBadge: '✓ Đã tự lưu vào Kho từ đã tra',
       inCollection: '✓ Đã trong kho',
       addToCollection: '➕ Lưu học',
@@ -56,13 +57,14 @@
       tabSaved: (n) => `📚 Searched Words (${n})`,
       placeholder: 'Type English, Vietnamese, Pinyin or Hanzi...',
       btnOnline: '🌐 Translate',
-      hintIdle: 'Instant offline search for 150 HSK 1 words, or tap "🌐 Translate" for any new word (e.g. dinosaur, milk tea...).',
+      hintIdle: 'Instant offline search for 150 HSK 1 words, or tap "🌐 Translate" for any new word (e.g. car, dinosaur, milk tea...).',
       secLocal: (n) => `📚 In HSK 1 Vocabulary (${n})`,
       secOnline: '🌐 Online Translation',
       noLocal: 'Not found in the 150 HSK 1 words.',
       promptOnline: (q) => `🌐 Translate "${q}" online (listen & trace)`,
-      translating: '⏳ Translating...',
+      translating: '⏳ Translating to Chinese...',
       onlineErr: 'Could not translate right now. Please check your internet connection and try again!',
+      noHanziResult: 'Could not find Chinese characters for this word. Try a clearer word or check your spelling!',
       autoSavedBadge: '✓ Auto-saved to Searched Words',
       inCollection: '✓ In Study List',
       addToCollection: '➕ Save',
@@ -142,6 +144,10 @@
     return Array.from(String(str || '')).filter((ch) => /[\u4e00-\u9fff]/.test(ch)).join('');
   }
 
+  function hasVietnameseAccents(str) {
+    return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(str || '');
+  }
+
   function getMeaningText(word) {
     if (!word) return '';
     if (typeof word.meaning === 'string') return word.meaning;
@@ -190,7 +196,6 @@
     };
 
     if (existingIdx !== -1) {
-      // Giữ lại nghĩa song ngữ nếu bản cũ có đủ hơn
       const prev = searchedWords[existingIdx];
       if (!record.meaning.vi && prev.meaning && prev.meaning.vi) record.meaning.vi = prev.meaning.vi;
       if (!record.meaning.en && prev.meaning && prev.meaning.en) record.meaning.en = prev.meaning.en;
@@ -278,18 +283,18 @@
     return copy;
   }
 
-  // ===== DỊCH ONLINE (HỖ TRỢ TIẾNG VIỆT CÓ/KHÔNG DẤU, TIẾNG ANH, CHỮ HÁN) =====
+  // ===== DỊCH ONLINE CHUẨN CHỮ HÁN + PINYIN =====
   async function fetchGoogleTranslate(query, sl, tl) {
     const url =
       'https://translate.googleapis.com/translate_a/single?client=gtx' +
       `&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}` +
-      `&dt=t&dt=rm&q=${encodeURIComponent(query)}`;
+      `&dt=t&dt=rm&dt=bd&q=${encodeURIComponent(query)}`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('GT failed');
     const data = await res.json();
     if (!Array.isArray(data) || !Array.isArray(data[0])) throw new Error('Invalid GT');
 
-    const translated = data[0]
+    let translated = data[0]
       .filter((seg) => seg && typeof seg[0] === 'string')
       .map((seg) => seg[0])
       .join('')
@@ -302,6 +307,20 @@
       if (seg && typeof seg[3] === 'string' && seg[3].trim()) sourceRomaji = seg[3].trim();
     });
 
+    // Nếu kết quả chính chưa ra chữ Hán, kiểm tra danh sách từ điển (dt=bd) đi kèm
+    if (tl === 'zh-CN' && !extractHanzi(translated) && Array.isArray(data[1])) {
+      for (const group of data[1]) {
+        if (Array.isArray(group) && Array.isArray(group[1])) {
+          const hit = group[1].find((item) => typeof item === 'string' && extractHanzi(item).length > 0);
+          if (hit) {
+            translated = hit.trim();
+            targetRomaji = '';
+            break;
+          }
+        }
+      }
+    }
+
     return { translated, targetRomaji, sourceRomaji };
   }
 
@@ -311,8 +330,22 @@
     if (!res.ok) throw new Error('MM failed');
     const data = await res.json();
     const text = data && data.responseData && data.responseData.translatedText;
-    if (!text) throw new Error('Empty MM');
-    return text.trim();
+    if (text && extractHanzi(text).length > 0) return text.trim();
+
+    if (Array.isArray(data && data.matches)) {
+      const hit = data.matches.find((m) => m && m.translation && extractHanzi(m.translation).length > 0);
+      if (hit) return hit.translation.trim();
+    }
+    return text ? text.trim() : '';
+  }
+
+  async function fetchPinyinForHanzi(hanzi) {
+    try {
+      const r = await fetchGoogleTranslate(hanzi, 'zh-CN', 'en');
+      return r.sourceRomaji || '';
+    } catch (e) {
+      return '';
+    }
   }
 
   async function translateWordOnline(rawQuery) {
@@ -324,7 +357,7 @@
     onlineResult = null;
     renderDictContent();
 
-    const isInputChinese = /[\u4e00-\u9fff]/.test(q);
+    const isInputChinese = extractHanzi(q).length > 0;
     const uiLang = getLang();
 
     try {
@@ -338,34 +371,70 @@
         try {
           const rMain = await fetchGoogleTranslate(q, 'zh-CN', uiLang === 'en' ? 'en' : 'vi');
           pinyin = rMain.sourceRomaji || '';
-          if (uiLang === 'en') {
-            meaningEn = rMain.translated;
-            meaningVi = rMain.translated;
-          } else {
-            meaningVi = rMain.translated;
-            meaningEn = rMain.translated;
-          }
+          meaningVi = rMain.translated;
+          meaningEn = rMain.translated;
         } catch (e) {
           const fb = await fetchMyMemoryFallback(q, uiLang === 'en' ? 'zh-CN|en' : 'zh-CN|vi');
           meaningVi = fb;
           meaningEn = fb;
         }
       } else {
+        // Chuyển chữ thường để tránh lỗi bàn phím iPhone viết hoa chữ cái đầu (VD: "Car") bị dịch sai thành tên riêng
+        const qLower = q.toLowerCase();
         meaningVi = q;
         meaningEn = q;
-        try {
-          let r = await fetchGoogleTranslate(q, 'auto', 'zh-CN');
-          if (!extractHanzi(r.translated) && uiLang === 'vi') {
-            r = await fetchGoogleTranslate(q, 'vi', 'zh-CN');
+
+        // Xác định thứ tự ngôn ngữ nguồn ưu tiên
+        let candidateLangs;
+        if (hasVietnameseAccents(q)) {
+          candidateLangs = ['vi', 'auto'];
+        } else if (uiLang === 'en') {
+          candidateLangs = ['en', 'vi', 'auto'];
+        } else {
+          candidateLangs = ['vi', 'en', 'auto'];
+        }
+
+        // 1. Thử dịch qua Google Translate theo từng ngôn ngữ cho đến khi có chữ Hán thật
+        for (const sl of candidateLangs) {
+          try {
+            const r = await fetchGoogleTranslate(qLower, sl, 'zh-CN');
+            if (extractHanzi(r.translated).length > 0) {
+              hanzi = r.translated;
+              pinyin = r.targetRomaji || '';
+              break;
+            }
+          } catch (e) {}
+        }
+
+        // 2. Dự phòng qua MyMemory nếu chưa có chữ Hán
+        if (!extractHanzi(hanzi)) {
+          const pairs = hasVietnameseAccents(q)
+            ? ['vi|zh-CN']
+            : (uiLang === 'en' ? ['en|zh-CN', 'vi|zh-CN'] : ['vi|zh-CN', 'en|zh-CN']);
+
+          for (const pair of pairs) {
+            try {
+              const fb = await fetchMyMemoryFallback(qLower, pair);
+              if (extractHanzi(fb).length > 0) {
+                hanzi = fb;
+                break;
+              }
+            } catch (e) {}
           }
-          hanzi = r.translated;
-          pinyin = r.targetRomaji || '';
-        } catch (e) {
-          hanzi = await fetchMyMemoryFallback(q, uiLang === 'en' ? 'en|zh-CN' : 'vi|zh-CN');
+        }
+
+        // Nếu vẫn không ra chữ Hán thì báo lỗi, không lưu rác vào Kho từ đã tra
+        if (!extractHanzi(hanzi)) {
+          onlineError = dt().noHanziResult;
+          sfxSafe('wrong');
+          return;
+        }
+
+        // Nếu đã có chữ Hán nhưng thiếu Pinyin thì lấy bổ sung Pinyin
+        if (!pinyin) {
+          pinyin = await fetchPinyinForHanzi(hanzi);
         }
       }
-
-      if (!hanzi) throw new Error('No result');
 
       onlineResult = {
         id: 'online_' + Date.now(),
@@ -377,7 +446,7 @@
         stageOrder: null
       };
 
-      // Tự động lưu vào Kho từ đã tra ngay khi dịch thành công
+      // Chỉ tự động lưu vào Kho từ đã tra khi kết quả có chữ Hán hợp lệ
       addSearchedWord(onlineResult);
       sfxSafe('correct');
       speakZhSafe(onlineResult);
@@ -775,7 +844,7 @@
         </div>
 
         <div id="dict-search-wrap" class="dict-search-bar">
-          <input id="dict-search-input" class="dict-input" type="search" autocomplete="off" />
+          <input id="dict-search-input" class="dict-input" type="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
           <button id="btn-dict-online" class="dict-online-btn" type="button"></button>
         </div>
 
@@ -819,7 +888,7 @@
 
   function switchDictTab(tab) {
     activeDictTab = tab;
-    $id('dict-modal-title').innerHTML = `${dt().modalTitle}<span class="dict-version-pill">v1.2</span>`;
+    $id('dict-modal-title').innerHTML = `${dt().modalTitle}<span class="dict-version-pill">v1.2.1</span>`;
     $id('dtab-search').textContent = dt().tabSearch;
     $id('dtab-saved').textContent = dt().tabSaved(searchedWords.length);
     $id('dtab-search').classList.toggle('active', tab === 'search');
@@ -951,7 +1020,6 @@
       return;
     }
 
-    // Lọc nhanh 150 từ HSK 1 offline
     const normQ = normalizeText(rawQ);
     const allLocal = getAllLocalHskWords();
     const matches = allLocal.filter((w) => {
@@ -971,7 +1039,7 @@
       matches.slice(0, 20).forEach((w) => {
         body.appendChild(buildWordCard(w, { showSaveBtn: true, autoSaveOnAction: true }));
       });
-    } else if (!onlineResult) {
+    } else if (!onlineResult && !onlineError) {
       const empty = document.createElement('div');
       empty.className = 'dict-hint-box';
       empty.textContent = dt().noLocal;
@@ -1140,7 +1208,6 @@
     $id('dstudy-title').textContent = dt().quizTitle;
     const pct = Math.round(((dQuizIdx + 1) / total) * 100);
 
-    // Tạo 3 đáp án nhiễu từ các từ đã tra khác; nếu ít hơn 4 từ thì bù thêm từ HSK 1
     const otherSaved = searchedWords.filter((w) => w.hanzi !== word.hanzi);
     const localFiller = getAllLocalHskWords().filter(
       (w) => w.hanzi !== word.hanzi && !otherSaved.some((s) => s.hanzi === w.hanzi)
@@ -1258,7 +1325,7 @@
     });
   }
 
-  // ===== KHỞI TẠO & ĐỒNG BỘ NGÔN NGỮ VỚI APP CHÍNH =====
+  // ===== KHỞI TẠO & ĐỒNG BỘ NGÔN NGỮ =====
   function initDictAddon() {
     injectDictStyles();
 
