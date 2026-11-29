@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Học Tiếng Trung" />
-  <meta name="theme-color" content="#FF9F1C" />
-  <title>Đảo Tiếng Trung HSK 1</title>
+  <meta name="theme-color" content="#1A0836" />
+  <title>Học Tiếng Trung HSK 1</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="stylesheet" href="./style.css" />
@@ -17,7 +17,7 @@
   <header class="topbar">
     <div class="topbar-left">
       <button id="btn-back" class="icon-btn hidden" aria-label="Quay lại">⬅️</button>
-      <h1 id="header-title">Đảo Tiếng Trung</h1>
+      <h1 id="header-title">Học Tiếng Trung</h1>
     </div>
     <div class="topbar-right">
       <div class="star-badge">⭐ <span id="star-count">0</span></div>
@@ -27,7 +27,7 @@
   </header>
 
   <main id="app-main">
-    <!-- Màn hình 1: Bản đồ đảo -->
+    <!-- Màn hình 1: Danh sách màn chơi -->
     <section id="view-map" class="view">
       <p id="map-subtitle" class="subtitle"></p>
       <div id="island-list" class="island-grid"></div>
@@ -59,7 +59,7 @@
       </button>
     </section>
 
-    <!-- Màn hình 3: Bài kiểm tra mở đảo -->
+    <!-- Màn hình 3: Bài kiểm tra mở màn -->
     <section id="view-quiz" class="view hidden">
       <p id="quiz-progress-text" class="progress-text">1 / 5</p>
       <div class="quiz-box">
@@ -79,7 +79,7 @@
         <div id="result-review" class="result-review hidden"></div>
         <div class="result-actions">
           <button id="btn-result-retry" class="secondary-btn">Làm lại</button>
-          <button id="btn-result-map" class="primary-btn">Về Bản Đồ</button>
+          <button id="btn-result-map" class="primary-btn">Về Trang Chủ</button>
         </div>
       </div>
     </section>
@@ -114,14 +114,14 @@
       </div>
 
       <div id="parent-gate" class="parent-gate">
-        <p id="parent-math-q">Giải phép tính để mở: 8 + 7 = ?</p>
-        <input id="parent-math-input" type="number" inputmode="numeric" placeholder="?" />
-        <button id="btn-parent-unlock" class="primary-btn">Mở</button>
+        <p id="parent-math-q">Nhập mật khẩu Bố Mẹ để mở khóa:</p>
+        <input id="parent-math-input" type="password" inputmode="numeric" placeholder="••••••" />
+        <button id="btn-parent-unlock" class="primary-btn">Mở khóa</button>
       </div>
 
       <div id="parent-controls" class="parent-controls hidden">
         <div class="parent-quick-btns">
-          <button id="btn-unlock-all" class="primary-btn">🔓 Mở tất cả đảo</button>
+          <button id="btn-unlock-all" class="primary-btn">🔓 Mở tất cả màn</button>
           <button id="btn-reset-progress" class="danger-btn">🗑️ Đặt lại tiến độ</button>
         </div>
         <div id="parent-island-list" class="parent-island-list"></div>
@@ -130,5 +130,6 @@
   </div>
 
   <script src="./app.js"></script>
+  <script src="./dict.js?v=1.2"></script>
 </body>
 </html>
