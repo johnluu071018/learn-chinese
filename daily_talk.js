@@ -1,6 +1,7 @@
-// ===== LEARN CHINESE HSK 1 - UPDATE 1.6 (DAILY CONVERSATIONS: LISTEN & SPEAK) =====
+// ===== LEARN CHINESE HSK 1 - UPDATE 1.6.1 (DAILY CONVERSATIONS + IOS CHINESE AUDIO FIX) =====
 (function () {
   const DAILY_TALK_KEY = 'hsk1_kids_daily_talk_v1';
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
   const DT_TOPICS = [
     {
@@ -201,12 +202,14 @@
       tabAll: (n) => `Tất cả (${n})`,
       tabFav: (n) => `⭐ Yêu thích (${n})`,
       searchPh: 'Tìm câu nói (tiếng Việt, Anh, Pinyin, chữ Hán)...',
-      autoPlayStart: '▶️ Nghe tự động cả mục',
+      autoPlayStart: '▶️ Nghe tự động',
       autoPlayStop: '⏹️ Dừng phát',
       toggleHideMeaning: '👁️ Đang hiện nghĩa',
       toggleShowMeaning: '🙈 Đang ẩn nghĩa',
-      bilingualAudioOn: '🔊 Đọc Trung + Việt',
+      bilingualAudioOn: '🔊 Trung + Việt',
       bilingualAudioOff: '🔊 Chỉ đọc Trung',
+      voiceAuto: '🔊 Giọng: Tự động',
+      voiceOnline: '🌐 Giọng: Online',
       btnNormal: '🔊 Nghe',
       btnSlow: '🐢 Chậm',
       btnSpeak: '🎙️ Đọc theo',
@@ -234,12 +237,14 @@
       tabAll: (n) => `All (${n})`,
       tabFav: (n) => `⭐ Saved (${n})`,
       searchPh: 'Search sentences (English, Vietnamese, Pinyin, Hanzi)...',
-      autoPlayStart: '▶️ Auto-Play List',
-      autoPlayStop: '⏹️ Stop Auto-Play',
+      autoPlayStart: '▶️ Auto-Play',
+      autoPlayStop: '⏹️ Stop',
       toggleHideMeaning: '👁️ Meaning Shown',
       toggleShowMeaning: '🙈 Meaning Hidden',
-      bilingualAudioOn: '🔊 ZH + EN Audio',
+      bilingualAudioOn: '🔊 ZH + EN',
       bilingualAudioOff: '🔊 Chinese Only',
+      voiceAuto: '🔊 ZH: Auto',
+      voiceOnline: '🌐 ZH: Online',
       btnNormal: '🔊 Listen',
       btnSlow: '🐢 Slow',
       btnSpeak: '🎙️ Speak',
@@ -267,10 +272,13 @@
   let hideMeaning = false;
   let bilingualAutoAudio = true;
 
-  // Auto-play & Speech state
+  // Auto-play, Audio & Speech state
   let autoPlayActive = false;
   let autoPlayTimer = null;
   let autoPlaySentenceId = null;
+  let playToken = 0;
+  let cachedVoices = [];
+  let dtAudio = null;
   let activeRec = null;
   let activeRecId = null;
   let speakFeedbackMap = {};
@@ -311,11 +319,12 @@
         return {
           spoken: parsed.spoken && typeof parsed.spoken === 'object' ? parsed.spoken : {},
           favs: parsed.favs && typeof parsed.favs === 'object' ? parsed.favs : {},
-          rewardMilestones: Number(parsed.rewardMilestones) || 0
+          rewardMilestones: Number(parsed.rewardMilestones) || 0,
+          zhVoiceMode: parsed.zhVoiceMode === 'online' ? 'online' : 'auto'
         };
       }
     } catch (e) {}
-    return { spoken: {}, favs: {}, rewardMilestones: 0 };
+    return { spoken: {}, favs: {}, rewardMilestones: 0, zhVoiceMode: 'auto' };
   }
 
   function saveDtState() {
@@ -345,15 +354,239 @@
     return Object.keys(dtState.favs).length;
   }
 
+  // ===== BỘ ÂM THANH 2 LỚP CHUẨN IOS (NATIVE VOICE + ONLINE MP3 FALLBACK) =====
+  function refreshVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    try {
+      const v = window.speechSynthesis.getVoices();
+      if (v && v.length) cachedVoices = v;
+    } catch (e) {}
+    return cachedVoices;
+  }
+
+  if ('speechSynthesis' in window) {
+    refreshVoices();
+    try {
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    } catch (e) {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+  }
+
+  function pickBestVoice(langCode) {
+    const list = refreshVoices();
+    if (!list.length) return null;
+    const lower = String(langCode || '').toLowerCase();
+
+    if (lower.startsWith('zh')) {
+      return (
+        list.find((v) => /zh[-_](cn|hans)/i.test(v.lang) && /tingting|yu-?shu|li-?mu/i.test(v.name)) ||
+        list.find((v) => /zh[-_](cn|hans)/i.test(v.lang)) ||
+        list.find((v) => /zh[-_](tw|hk|hant)/i.test(v.lang)) ||
+        list.find((v) => /^zh/i.test(v.lang)) ||
+        list.find((v) => /chinese|mandarin|tingting|meijia|sinji/i.test(v.name)) ||
+        null
+      );
+    }
+
+    const prefix = lower.split('-')[0];
+    return (
+      list.find((v) => v.lang && v.lang.toLowerCase().replace('_', '-') === lower) ||
+      list.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) ||
+      null
+    );
+  }
+
+  function ensureDtAudio() {
+    if (!dtAudio) {
+      dtAudio = new Audio();
+      dtAudio.preload = 'auto';
+      dtAudio.setAttribute('playsinline', '');
+    }
+    return dtAudio;
+  }
+
+  function unlockAudioForIOS() {
+    try {
+      const a = ensureDtAudio();
+      if (!a.__unlocked) {
+        a.src = SILENT_WAV;
+        const p = a.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => { a.pause(); a.__unlocked = true; }).catch(() => {});
+        } else {
+          a.__unlocked = true;
+        }
+      }
+    } catch (e) {}
+    try {
+      if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+    } catch (e) {}
+  }
+
+  function stopDtAudioOnly() {
+    if (!dtAudio) return;
+    try {
+      dtAudio.onended = null;
+      dtAudio.onerror = null;
+      dtAudio.pause();
+    } catch (e) {}
+  }
+
+  function playChineseOnlineAudio(text, slow, token, onDone) {
+    if (token !== playToken) return;
+    const a = ensureDtAudio();
+    let settled = false;
+    let wd = null;
+
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      if (wd) clearTimeout(wd);
+      a.onended = null;
+      a.onerror = null;
+      if (token === playToken && onDone) onDone(ok);
+    };
+
+    try {
+      a.pause();
+      a.onended = () => finish(true);
+      a.onerror = () => finish(false);
+      a.src = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&le=zh`;
+      a.playbackRate = slow ? 0.72 : 1.0;
+
+      const estMs = Math.max(4500, Math.min(14000, text.length * 520 + 2800));
+      wd = setTimeout(() => finish(false), estMs);
+
+      const p = a.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => finish(false));
+      }
+    } catch (e) {
+      finish(false);
+    }
+  }
+
+  function speakViaNativeSynth(text, langCode, rate, token, onResult) {
+    if (token !== playToken) return;
+    if (!('speechSynthesis' in window) || !text) {
+      if (onResult) onResult(false);
+      return;
+    }
+
+    const startSpeak = () => {
+      if (token !== playToken) return;
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      } catch (e) {}
+
+      const u = new SpeechSynthesisUtterance(text);
+      const voice = pickBestVoice(langCode);
+      if (voice) {
+        u.voice = voice;
+        u.lang = voice.lang || langCode;
+      } else {
+        u.lang = langCode;
+      }
+      u.rate = rate;
+      u.volume = 1;
+
+      const startedAt = Date.now();
+      let settled = false;
+      let wd = null;
+
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        if (wd) clearTimeout(wd);
+        if (token === playToken && onResult) onResult(ok);
+      };
+
+      u.onend = () => {
+        const elapsed = Date.now() - startedAt;
+        finish(elapsed >= 130);
+      };
+      u.onerror = () => finish(false);
+
+      const estMs = Math.max(4000, Math.min(12000, text.length * 460 + 2200));
+      wd = setTimeout(() => finish(true), estMs);
+
+      window.speechSynthesis.speak(u);
+    };
+
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      window.speechSynthesis.cancel();
+      autoPlayTimer = setTimeout(startSpeak, 70);
+    } else {
+      startSpeak();
+    }
+  }
+
+  function speakSmart(text, langCode, rate, slow, token, onComplete) {
+    if (token !== playToken) return;
+    const isZh = String(langCode || '').toLowerCase().startsWith('zh');
+
+    if (!isZh) {
+      speakViaNativeSynth(text, langCode, rate, token, () => {
+        if (token === playToken && onComplete) onComplete();
+      });
+      return;
+    }
+
+    if (dtState.zhVoiceMode === 'online') {
+      playChineseOnlineAudio(text, slow, token, (ok) => {
+        if (token !== playToken) return;
+        if (ok) {
+          if (onComplete) onComplete();
+        } else {
+          speakViaNativeSynth(text, 'zh-CN', rate, token, () => {
+            if (token === playToken && onComplete) onComplete();
+          });
+        }
+      });
+      return;
+    }
+
+    const zhVoice = pickBestVoice('zh-CN');
+    if (!zhVoice) {
+      playChineseOnlineAudio(text, slow, token, (ok) => {
+        if (token !== playToken) return;
+        if (ok) {
+          if (onComplete) onComplete();
+        } else {
+          speakViaNativeSynth(text, 'zh-CN', rate, token, () => {
+            if (token === playToken && onComplete) onComplete();
+          });
+        }
+      });
+      return;
+    }
+
+    speakViaNativeSynth(text, 'zh-CN', rate, token, (ok) => {
+      if (token !== playToken) return;
+      if (ok) {
+        if (onComplete) onComplete();
+      } else {
+        playChineseOnlineAudio(text, slow, token, () => {
+          if (token === playToken && onComplete) onComplete();
+        });
+      }
+    });
+  }
+
   // ===== ÂM THANH & PHÁT TỰ ĐỘNG =====
   function stopSpeechAndAutoPlay() {
+    playToken += 1;
     autoPlayActive = false;
     autoPlaySentenceId = null;
     if (autoPlayTimer) {
       clearTimeout(autoPlayTimer);
       autoPlayTimer = null;
     }
-    if (window.speechSynthesis) {
+    stopDtAudioOnly();
+    if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
       window.speechSynthesis.cancel();
     }
     stopMicRec();
@@ -372,45 +605,23 @@
     }
   }
 
-  function speakUtterance(text, langCode, rate, onDone) {
-    if (!('speechSynthesis' in window) || !text) {
-      if (onDone) onDone();
-      return;
-    }
-    window.speechSynthesis.cancel();
-    setTimeout(() => {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = langCode;
-      u.rate = rate;
-      if (onDone) {
-        let finished = false;
-        const doneOnce = () => {
-          if (finished) return;
-          finished = true;
-          onDone();
-        };
-        u.onend = doneOnce;
-        u.onerror = doneOnce;
-      }
-      window.speechSynthesis.speak(u);
-    }, 60);
-  }
-
   function playSentenceOnce(sentence, slow = false) {
+    unlockAudioForIOS();
     stopSpeechAndAutoPlay();
     updateAutoPlayBtnUI();
-    highlightPlayingCard(sentence.id);
-    speakUtterance(sentence.zh, 'zh-CN', slow ? 0.56 : 0.85, () => {
-      highlightPlayingCard(null);
+    const myToken = ++playToken;
+    highlightPlayingCard(sentence.id, false);
+    speakSmart(sentence.zh, 'zh-CN', slow ? 0.56 : 0.85, slow, myToken, () => {
+      if (myToken === playToken) highlightPlayingCard(null, false);
     });
   }
 
-  function highlightPlayingCard(id) {
+  function highlightPlayingCard(id, scrollIntoView = false) {
     autoPlaySentenceId = id;
     document.querySelectorAll('.dt-card').forEach((el) => {
       el.classList.toggle('playing', el.dataset.sid === id);
     });
-    if (id) {
+    if (id && scrollIntoView) {
       const activeEl = document.querySelector(`.dt-card[data-sid="${id}"]`);
       if (activeEl) {
         activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -422,31 +633,33 @@
     const list = getFilteredSentences();
     if (!list.length) return;
 
+    unlockAudioForIOS();
     stopSpeechAndAutoPlay();
     autoPlayActive = true;
+    const myToken = ++playToken;
     updateAutoPlayBtnUI();
 
     const lang = getLang();
     let idx = 0;
 
     function playStep() {
-      if (!autoPlayActive || idx >= list.length) {
+      if (!autoPlayActive || myToken !== playToken || idx >= list.length) {
         stopSpeechAndAutoPlay();
-        highlightPlayingCard(null);
+        highlightPlayingCard(null, false);
         updateAutoPlayBtnUI();
         return;
       }
       const item = list[idx];
-      highlightPlayingCard(item.id);
+      highlightPlayingCard(item.id, true);
 
-      speakUtterance(item.zh, 'zh-CN', 0.82, () => {
-        if (!autoPlayActive) return;
+      speakSmart(item.zh, 'zh-CN', 0.82, false, myToken, () => {
+        if (!autoPlayActive || myToken !== playToken) return;
         if (bilingualAutoAudio) {
           autoPlayTimer = setTimeout(() => {
-            if (!autoPlayActive) return;
+            if (!autoPlayActive || myToken !== playToken) return;
             const meaningText = lang === 'en' ? item.en : item.vi;
-            speakUtterance(meaningText, lang === 'en' ? 'en-US' : 'vi-VN', 0.94, () => {
-              if (!autoPlayActive) return;
+            speakSmart(meaningText, lang === 'en' ? 'en-US' : 'vi-VN', 0.94, false, myToken, () => {
+              if (!autoPlayActive || myToken !== playToken) return;
               idx += 1;
               autoPlayTimer = setTimeout(playStep, 700);
             });
@@ -644,7 +857,8 @@
 
   // ===== CHÈN CSS =====
   function injectDailyTalkStyles() {
-    if ($id('update-1-6-dt-styles')) return;
+    const old = $id('update-1-6-dt-styles');
+    if (old) old.remove();
     const style = document.createElement('style');
     style.id = 'update-1-6-dt-styles';
     style.textContent = `
@@ -690,7 +904,6 @@
         margin: 0 0 12px;
       }
 
-      /* Màn hình chọn cấp độ (HSK 1, HSK 2...) */
       .dt-level-card {
         width: 100%;
         border: 2.5px solid #FF2E93;
@@ -752,7 +965,6 @@
         color: #6B5A8E;
       }
 
-      /* Màn hình danh sách câu HSK 1 */
       .dt-top-nav {
         display: flex;
         align-items: center;
@@ -821,22 +1033,23 @@
       }
 
       .dt-controls-row {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
         gap: 6px;
         margin-bottom: 10px;
       }
       .dt-ctrl-btn {
-        flex: 1;
-        min-width: 110px;
         border: 1.5px solid #DFCEF7;
         background: #F6F0FF;
         color: #1E1038;
-        font-size: 0.78rem;
+        font-size: 0.73rem;
         font-weight: 800;
-        padding: 8px 8px;
+        padding: 8px 5px;
         border-radius: 11px;
         cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .dt-ctrl-btn.primary {
         border: none;
@@ -847,6 +1060,11 @@
         border: none;
         background: linear-gradient(135deg, #FF1744, #FF6D00);
         color: #FFFFFF;
+      }
+      .dt-ctrl-btn.online-on {
+        background: #EDE0FF;
+        border-color: #9B5DE5;
+        color: #6B21A8;
       }
 
       .dt-list {
@@ -1008,6 +1226,7 @@
 
   function openDailyTalkModal() {
     ensureDailyTalkModal();
+    refreshVoices();
     currentScreen = 'levels';
     $id('modal-daily-talk').classList.remove('hidden');
     renderDailyTalkScreen();
@@ -1019,7 +1238,7 @@
 
     if (currentScreen === 'levels') {
       stopSpeechAndAutoPlay();
-      $id('dt-modal-title').innerHTML = `${dtt().levelModalTitle}<span class="dt-version-pill">v1.6</span>`;
+      $id('dt-modal-title').innerHTML = `${dtt().levelModalTitle}<span class="dt-version-pill">v1.6.1</span>`;
       const total = getTotalSentenceCount();
       const done = getSpokenCount();
 
@@ -1053,7 +1272,7 @@
     }
 
     // Màn hình HSK 1
-    $id('dt-modal-title').innerHTML = `${dtt().hsk1Header}<span class="dt-version-pill">${getTotalSentenceCount()} câu</span>`;
+    $id('dt-modal-title').innerHTML = `${dtt().hsk1Header}<span class="dt-version-pill">v1.6.1</span>`;
     root.innerHTML = `
       <div class="dt-top-nav">
         <button id="dt-btn-back-levels" class="dt-back-btn" type="button">${dtt().backLevels}</button>
@@ -1065,6 +1284,7 @@
       <div class="dt-controls-row">
         <button id="dt-btn-autoplay" class="dt-ctrl-btn primary" type="button"></button>
         <button id="dt-btn-bilingual" class="dt-ctrl-btn" type="button"></button>
+        <button id="dt-btn-voice" class="dt-ctrl-btn" type="button"></button>
       </div>
       <div id="dt-list" class="dt-list"></div>
     `;
@@ -1095,7 +1315,7 @@
     autoBtn.addEventListener('click', () => {
       if (autoPlayActive) {
         stopSpeechAndAutoPlay();
-        highlightPlayingCard(null);
+        highlightPlayingCard(null, false);
         updateAutoPlayBtnUI();
       } else {
         startAutoPlayCurrentList();
@@ -1108,6 +1328,19 @@
     biBtn.addEventListener('click', () => {
       bilingualAutoAudio = !bilingualAutoAudio;
       biBtn.textContent = bilingualAutoAudio ? dtt().bilingualAudioOn : dtt().bilingualAudioOff;
+    });
+
+    const voiceBtn = $id('dt-btn-voice');
+    const syncVoiceBtn = () => {
+      const isOnline = dtState.zhVoiceMode === 'online';
+      voiceBtn.textContent = isOnline ? dtt().voiceOnline : dtt().voiceAuto;
+      voiceBtn.classList.toggle('online-on', isOnline);
+    };
+    syncVoiceBtn();
+    voiceBtn.addEventListener('click', () => {
+      dtState.zhVoiceMode = dtState.zhVoiceMode === 'online' ? 'auto' : 'online';
+      saveDtState();
+      syncVoiceBtn();
     });
 
     renderTopicStrip();
@@ -1197,7 +1430,6 @@
       card.querySelector('.dt-act-slow').addEventListener('click', () => playSentenceOnce(s, true));
       card.querySelector('.dt-act-speak').addEventListener('click', () => startSpeakShadowing(s));
 
-      // Khi đang ẩn nghĩa, chạm vào dòng mờ để tạm hé xem
       if (hideMeaning) {
         card.querySelectorAll('.dt-blurred').forEach((el) => {
           el.addEventListener('click', () => el.classList.toggle('dt-blurred'));
