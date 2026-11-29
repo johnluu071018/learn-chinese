@@ -1,0 +1,19 @@
+{
+  "name": "Đảo Tiếng Trung HSK 1",
+  "short_name": "Tiếng Trung",
+  "description": "App học từ vựng tiếng Trung HSK 1 song ngữ cho bé",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF9EE",
+  "theme_color": "#FF9F1C",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
