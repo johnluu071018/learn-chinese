@@ -1,0 +1,1207 @@
+// ===== LEARN CHINESE HSK 1 - UPDATE 2.2 (PODCAST AUDIO REVIEW PLAYER) =====
+(function () {
+  const POD_SETTINGS_KEY = 'hsk1_kids_podcast_v1';
+
+  const POD_TEXT = {
+    vi: {
+      hubBtn: '🎧 Ôn Tập Dạng Podcast (Nghe Tự Động)',
+      modalTitle: '🎧 Podcast Ôn Tập',
+      playlistLabel: '📻 Chọn danh sách phát:',
+      plLearned: (n) => `📖 Từ đã học (${n} từ)`,
+      plMissed: (n) => `⚠️ Từ hay sai (${n} từ)`,
+      plSearched: (n) => `⭐ Từ đã tra (${n} từ)`,
+      plAllHsk1: (n) => `📚 Toàn bộ HSK 1 (${n} từ)`,
+      plSentences: (n) => `💬 Câu giao tiếp HSK 1 (${n} câu)`,
+      plStage: (ord, title, n) => `Màn ${ord}: ${title} (${n} từ)`,
+      trackPos: (cur, total) => `Từ ${cur} / ${total}`,
+      statusPaused: '⏸️ Đang tạm dừng — bấm ▶️ để nghe tự động',
+      statusSpeakingZh: (rep, total) => `🔊 Đang đọc tiếng Trung (${rep}/${total})...`,
+      statusSpeakingMeaning: '🇻🇳 Đang đọc nghĩa tiếng Việt...',
+      statusNextGap: '⏭️ Chuẩn bị sang từ tiếp theo...',
+      statusFinished: '🎉 Đã nghe hết danh sách phát!',
+      tapReplayHint: 'Chạm vào chữ Hán để nghe lại từ này ngay',
+      btnPrev: '⏮️ Trước',
+      btnNext: 'Tiếp ⏭️',
+      optRep: (n) => `🔁 Đọc Trung x${n}`,
+      optMeaningOn: '🗣️ Kèm nghĩa: Bật',
+      optMeaningOff: '🗣️ Chỉ tiếng Trung',
+      optSpeedSlow: '🐢 Tốc độ: Chậm',
+      optSpeedNormal: '⚡ Tốc độ: Chuẩn',
+      optShuffleOn: '🔀 Trộn: Bật',
+      optShuffleOff: '🔀 Trộn: Tắt',
+      optLoopOn: '🔂 Lặp list: Bật',
+      optLoopOff: '🔂 Lặp list: Tắt',
+      queueTitle: (n) => `📋 Danh sách phát (${n} mục — chạm để nhảy tới)`,
+      emptyList: 'Danh sách này chưa có từ nào!',
+      rewardToast: '🌟 Tuyệt vời! Bé vừa nghe trọn tập Podcast (+1 ⭐)!'
+    },
+    en: {
+      hubBtn: '🎧 Podcast Audio Review (Auto-Play)',
+      modalTitle: '🎧 Review Podcast',
+      playlistLabel: '📻 Choose Playlist:',
+      plLearned: (n) => `📖 Learned Words (${n})`,
+      plMissed: (n) => `⚠️ Frequently Missed (${n})`,
+      plSearched: (n) => `⭐ Searched Words (${n})`,
+      plAllHsk1: (n) => `📚 All HSK 1 Words (${n})`,
+      plSentences: (n) => `💬 HSK 1 Sentences (${n})`,
+      plStage: (ord, title, n) => `Stage ${ord}: ${title} (${n})`,
+      trackPos: (cur, total) => `Track ${cur} / ${total}`,
+      statusPaused: '⏸️ Paused — tap ▶️ for hands-free listening',
+      statusSpeakingZh: (rep, total) => `🔊 Speaking Chinese (${rep}/${total})...`,
+      statusSpeakingMeaning: '🇬🇧 Speaking English meaning...',
+      statusNextGap: '⏭️ Moving to next track...',
+      statusFinished: '🎉 Finished the entire playlist!',
+      tapReplayHint: 'Tap the Hanzi card to replay this word',
+      btnPrev: '⏮️ Prev',
+      btnNext: 'Next ⏭️',
+      optRep: (n) => `🔁 Repeat ZH x${n}`,
+      optMeaningOn: '🗣️ Read Meaning: On',
+      optMeaningOff: '🗣️ Chinese Only',
+      optSpeedSlow: '🐢 Speed: Slow',
+      optSpeedNormal: '⚡ Speed: Normal',
+      optShuffleOn: '🔀 Shuffle: On',
+      optShuffleOff: '🔀 Shuffle: Off',
+      optLoopOn: '🔂 Loop: On',
+      optLoopOff: '🔂 Loop: Off',
+      queueTitle: (n) => `📋 Playlist (${n} items — tap to jump)`,
+      emptyList: 'No items in this playlist yet!',
+      rewardToast: '🌟 Awesome! You finished a Podcast episode (+1 ⭐)!'
+    }
+  };
+
+  let podCfg = loadPodSettings();
+  let selectedPlaylistId = 'learned';
+  let playlistItems = [];
+  let currentIdx = 0;
+  let isPlaying = false;
+  let playToken = 0;
+  let stepTimer = null;
+  let wakeLockRef = null;
+  let sessionListenedIds = new Set();
+  let currentStatusText = '';
+
+  const $id = (id) => document.getElementById(id);
+
+  function getLang() {
+    return (typeof state !== 'undefined' && state && state.lang === 'en') ? 'en' : 'vi';
+  }
+
+  function pdt() {
+    return POD_TEXT[getLang()] || POD_TEXT.vi;
+  }
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadPodSettings() {
+    const def = { zhRepeats: 2, readMeaning: true, slowSpeed: false, shuffle: false, loop: false };
+    try {
+      const raw = localStorage.getItem(POD_SETTINGS_KEY);
+      if (!raw) return def;
+      const p = JSON.parse(raw);
+      return {
+        zhRepeats: [1, 2, 3].includes(Number(p.zhRepeats)) ? Number(p.zhRepeats) : 2,
+        readMeaning: p.readMeaning !== false,
+        slowSpeed: !!p.slowSpeed,
+        shuffle: !!p.shuffle,
+        loop: !!p.loop
+      };
+    } catch (e) {
+      return def;
+    }
+  }
+
+  function savePodSettings() {
+    localStorage.setItem(POD_SETTINGS_KEY, JSON.stringify(podCfg));
+  }
+
+  function shuffleArr(arr) {
+    const c = [...arr];
+    for (let i = c.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [c[i], c[j]] = [c[j], c[i]];
+    }
+    return c;
+  }
+
+  // ===== LẤY DỮ LIỆU CÁC DANH SÁCH PHÁT =====
+  function normWord(w, stageOrder = null) {
+    return {
+      id: w.id || ('w_' + w.hanzi),
+      hanzi: w.hanzi || '',
+      pinyin: w.pinyin || '',
+      vi: (w.meaning && w.meaning.vi) || (typeof w.meaning === 'string' ? w.meaning : '') || w.vi || '',
+      en: (w.meaning && w.meaning.en) || (typeof w.meaning === 'string' ? w.meaning : '') || w.en || '',
+      icon: w.icon || '🎧',
+      stageOrder: stageOrder || w._stageOrder || w.stageOrder || null
+    };
+  }
+
+  function getAvailablePlaylists() {
+    const lang = getLang();
+    const lists = [];
+    const allIslands = (typeof islandsData !== 'undefined' && Array.isArray(islandsData)) ? islandsData : [];
+
+    // 1. Từ đã học (fallback sang Màn 1 nếu bé chưa mở thẻ nào)
+    const learnedSet = new Set();
+    if (typeof state !== 'undefined' && state && state.islandsProgress) {
+      Object.values(state.islandsProgress).forEach((p) => {
+        if (p && Array.isArray(p.learnedIds)) p.learnedIds.forEach((id) => learnedSet.add(id));
+      });
+    }
+    let learnedItems = [];
+    allIslands.forEach((isl) => {
+      (isl.words || []).forEach((w) => {
+        if (learnedSet.has(w.id)) learnedItems.push(normWord(w, isl.order));
+      });
+    });
+    if (!learnedItems.length && allIslands[0]) {
+      learnedItems = (allIslands[0].words || []).map((w) => normWord(w, allIslands[0].order));
+    }
+    lists.push({
+      id: 'learned',
+      label: pdt().plLearned(learnedItems.length),
+      items: learnedItems
+    });
+
+    // 2. Từ hay sai
+    const mistakes = (typeof state !== 'undefined' && state && state.mistakeStats) ? state.mistakeStats : {};
+    const missedItems = [];
+    allIslands.forEach((isl) => {
+      (isl.words || []).forEach((w) => {
+        if (mistakes[w.id] && mistakes[w.id].count > 0) {
+          missedItems.push(normWord(w, isl.order));
+        }
+      });
+    });
+    if (missedItems.length) {
+      lists.push({
+        id: 'missed',
+        label: pdt().plMissed(missedItems.length),
+        items: missedItems
+      });
+    }
+
+    // 3. Từ đã tra trong Từ điển 2 trong 1
+    try {
+      const rawDict = localStorage.getItem('hsk1_kids_dict_v1');
+      if (rawDict) {
+        const parsed = JSON.parse(rawDict);
+        if (Array.isArray(parsed) && parsed.length) {
+          lists.push({
+            id: 'searched',
+            label: pdt().plSearched(parsed.length),
+            items: parsed.map((w) => normWord(w))
+          });
+        }
+      }
+    } catch (e) {}
+
+    // 4. Toàn bộ 150 từ HSK 1
+    const allWords = [];
+    allIslands.forEach((isl) => {
+      (isl.words || []).forEach((w) => allWords.push(normWord(w, isl.order)));
+    });
+    if (allWords.length) {
+      lists.push({
+        id: 'all_hsk1',
+        label: pdt().plAllHsk1(allWords.length),
+        items: allWords
+      });
+    }
+
+    // 5. Kho 75 câu giao tiếp HSK 1
+    if (Array.isArray(window.HSK1_SENTENCES) && window.HSK1_SENTENCES.length) {
+      const sentItems = window.HSK1_SENTENCES.map((s) => ({
+        id: s.id,
+        hanzi: s.hanzi,
+        pinyin: s.pinyin || '',
+        vi: s.vi || '',
+        en: s.en || s.vi || '',
+        icon: s.icon || '💬',
+        stageOrder: null
+      }));
+      lists.push({
+        id: 'sentences',
+        label: pdt().plSentences(sentItems.length),
+        items: sentItems
+      });
+    }
+
+    // 6. Từng màn riêng biệt (Màn 1 -> Màn 15)
+    allIslands.forEach((isl) => {
+      const title = (isl.title && (isl.title[lang] || isl.title.vi)) || `#${isl.order}`;
+      const stageWords = (isl.words || []).map((w) => normWord(w, isl.order));
+      lists.push({
+        id: `stage_${isl.order}`,
+        label: pdt().plStage(isl.order, title, stageWords.length),
+        items: stageWords
+      });
+    });
+
+    return lists;
+  }
+
+  function loadSelectedPlaylist(resetIndex = true) {
+    const allLists = getAvailablePlaylists();
+    let chosen = allLists.find((l) => l.id === selectedPlaylistId) || allLists[0];
+    if (!chosen) {
+      playlistItems = [];
+      currentIdx = 0;
+      return;
+    }
+    selectedPlaylistId = chosen.id;
+    playlistItems = podCfg.shuffle ? shuffleArr(chosen.items) : [...chosen.items];
+    if (resetIndex || currentIdx >= playlistItems.length) {
+      currentIdx = 0;
+    }
+    sessionListenedIds = new Set();
+  }
+
+  // ===== GIỮ MÀN HÌNH SÁNG & QUẢN LÝ PHÁT ÂM THANH =====
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLockRef) {
+        wakeLockRef = await navigator.wakeLock.request('screen');
+        wakeLockRef.addEventListener('release', () => { wakeLockRef = null; });
+      }
+    } catch (e) {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (wakeLockRef) {
+        wakeLockRef.release();
+        wakeLockRef = null;
+      }
+    } catch (e) {}
+  }
+
+  function stopPlayback(updateUI = true) {
+    playToken += 1;
+    isPlaying = false;
+    if (stepTimer) {
+      clearTimeout(stepTimer);
+      stepTimer = null;
+    }
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    releaseWakeLock();
+    currentStatusText = pdt().statusPaused;
+    if (updateUI) updatePlayerStateUI();
+  }
+
+  function speakOnceWithWatchdog(text, langCode, rate, token, onComplete) {
+    if (token !== playToken) return;
+    if (!('speechSynthesis' in window) || !text) {
+      stepTimer = setTimeout(() => {
+        if (token === playToken && onComplete) onComplete();
+      }, 300);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    stepTimer = setTimeout(() => {
+      if (token !== playToken) return;
+
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = langCode;
+      u.rate = rate;
+
+      let settled = false;
+      let watchdog = null;
+
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (watchdog) clearTimeout(watchdog);
+        if (token === playToken && onComplete) onComplete();
+      };
+
+      u.onend = finish;
+      u.onerror = finish;
+
+      // Chống treo trên iOS Safari nếu trình duyệt không trả về sự kiện onend
+      const estMs = Math.max(3600, Math.min(12000, text.length * 460 + 2000));
+      watchdog = setTimeout(finish, estMs);
+
+      window.speechSynthesis.speak(u);
+    }, 80);
+  }
+
+  function updateMediaSession(item) {
+    try {
+      if (!('mediaSession' in navigator) || !item) return;
+      const lang = getLang();
+      const meaning = lang === 'en' ? (item.en || item.vi) : (item.vi || item.en);
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: `${item.hanzi} (${item.pinyin})`,
+        artist: meaning,
+        album: 'HSK 1 Podcast'
+      });
+      navigator.mediaSession.setActionHandler('previoustrack', () => stepTrack(-1));
+      navigator.mediaSession.setActionHandler('nexttrack', () => stepTrack(1));
+      navigator.mediaSession.setActionHandler('pause', () => stopPlayback(true));
+      navigator.mediaSession.setActionHandler('play', () => startPlayingCurrent());
+    } catch (e) {}
+  }
+
+  function playSinglePreview(item) {
+    if (!item) return;
+    const wasPlaying = isPlaying;
+    stopPlayback(false);
+    const token = ++playToken;
+    const zhRate = podCfg.slowSpeed ? 0.56 : 0.84;
+    currentStatusText = pdt().statusSpeakingZh(1, 1);
+    updatePlayerStateUI();
+    speakOnceWithWatchdog(item.hanzi, 'zh-CN', zhRate, token, () => {
+      if (wasPlaying) {
+        startPlayingCurrent();
+      } else {
+        currentStatusText = pdt().statusPaused;
+        updatePlayerStateUI();
+      }
+    });
+  }
+
+  function startPlayingCurrent() {
+    if (!playlistItems.length) return;
+    if (currentIdx < 0 || currentIdx >= playlistItems.length) currentIdx = 0;
+
+    playToken += 1;
+    const myToken = playToken;
+    if (stepTimer) {
+      clearTimeout(stepTimer);
+      stepTimer = null;
+    }
+
+    isPlaying = true;
+    requestWakeLock();
+
+    const item = playlistItems[currentIdx];
+    const lang = getLang();
+    const meaningText = lang === 'en' ? (item.en || item.vi) : (item.vi || item.en);
+    const zhRate = podCfg.slowSpeed ? 0.56 : 0.84;
+    const totalReps = podCfg.zhRepeats || 2;
+
+    updateMediaSession(item);
+    renderNowPlayingCard();
+    highlightActiveQueueRow();
+
+    let repCount = 0;
+
+    function runZhRep() {
+      if (myToken !== playToken) return;
+      repCount += 1;
+      currentStatusText = pdt().statusSpeakingZh(repCount, totalReps);
+      updatePlayerStateUI();
+
+      speakOnceWithWatchdog(item.hanzi, 'zh-CN', zhRate, myToken, () => {
+        if (myToken !== playToken) return;
+        if (repCount < totalReps) {
+          stepTimer = setTimeout(runZhRep, 520);
+        } else {
+          runMeaningPhase();
+        }
+      });
+    }
+
+    function runMeaningPhase() {
+      if (myToken !== playToken) return;
+      sessionListenedIds.add(item.id);
+
+      if (podCfg.readMeaning && meaningText) {
+        currentStatusText = pdt().statusSpeakingMeaning;
+        updatePlayerStateUI();
+        stepTimer = setTimeout(() => {
+          if (myToken !== playToken) return;
+          speakOnceWithWatchdog(meaningText, lang === 'en' ? 'en-US' : 'vi-VN', 0.94, myToken, () => {
+            if (myToken !== playToken) return;
+            scheduleAdvanceToNext();
+          });
+        }, 380);
+      } else {
+        scheduleAdvanceToNext();
+      }
+    }
+
+    function scheduleAdvanceToNext() {
+      if (myToken !== playToken) return;
+      currentStatusText = pdt().statusNextGap;
+      updatePlayerStateUI();
+
+      stepTimer = setTimeout(() => {
+        if (myToken !== playToken) return;
+        if (currentIdx + 1 < playlistItems.length) {
+          currentIdx += 1;
+          startPlayingCurrent();
+        } else {
+          handleFinishedPlaylist();
+          if (podCfg.loop) {
+            currentIdx = 0;
+            startPlayingCurrent();
+          } else {
+            stopPlayback(false);
+            currentStatusText = pdt().statusFinished;
+            updatePlayerStateUI();
+          }
+        }
+      }, 950);
+    }
+
+    runZhRep();
+  }
+
+  function handleFinishedPlaylist() {
+    if (playlistItems.length < 5 || sessionListenedIds.size < 5) return;
+    sessionListenedIds = new Set();
+
+    if (typeof state !== 'undefined' && state) {
+      state.totalStars = (state.totalStars || 0) + 1;
+      if (typeof saveState === 'function') saveState();
+      if (typeof updateHeaderUI === 'function') updateHeaderUI();
+      if (typeof touchStudyStreak === 'function') touchStudyStreak();
+    }
+    if (typeof playSfx === 'function') playSfx('win');
+
+    const toast = $id('pod-toast');
+    if (toast) {
+      toast.textContent = pdt().rewardToast;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3600);
+    }
+  }
+
+  function stepTrack(delta) {
+    if (!playlistItems.length) return;
+    const nextIdx = currentIdx + delta;
+
+    if (nextIdx < 0) {
+      currentIdx = podCfg.loop ? playlistItems.length - 1 : 0;
+    } else if (nextIdx >= playlistItems.length) {
+      currentIdx = podCfg.loop ? 0 : playlistItems.length - 1;
+    } else {
+      currentIdx = nextIdx;
+    }
+
+    if (isPlaying) {
+      startPlayingCurrent();
+    } else {
+      renderNowPlayingCard();
+      highlightActiveQueueRow();
+      playSinglePreview(playlistItems[currentIdx]);
+    }
+  }
+
+  function jumpToTrack(idx) {
+    if (idx < 0 || idx >= playlistItems.length) return;
+    currentIdx = idx;
+    startPlayingCurrent();
+  }
+
+  // ===== CHÈN CSS (BAO GỒM QUY TẮC ẨN/HIỆN ĐỒNG BỘ VỚI UI_NAV.JS) =====
+  function injectPodcastStyles() {
+    if ($id('update-2-2-pod-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'update-2-2-pod-styles';
+    style.textContent = `
+      /* Đồng bộ hoàn toàn với Thanh Menu Đáy (ui_nav.js) — hiển thị trong tab Luyện tập */
+      #view-map.nav-tab-lessons #pod-hub-bar,
+      #view-map.nav-tab-games #pod-hub-bar,
+      #view-map.nav-tab-dict #pod-hub-bar {
+        display: none !important;
+      }
+      #view-map.nav-tab-practice #pod-hub-bar {
+        display: block !important;
+        margin: 0 0 14px !important;
+      }
+      #view-map.nav-tab-practice #pod-hub-bar button {
+        padding: 18px 16px !important;
+        font-size: 0.98rem !important;
+        border-radius: 20px !important;
+      }
+
+      .pod-hub-bar {
+        margin: -8px 0 18px;
+      }
+      .pod-hub-btn {
+        width: 100%;
+        border: 2px solid #FF77C8;
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: linear-gradient(135deg, rgba(155, 93, 229, 0.95), rgba(255, 46, 147, 0.92));
+        color: #FFFFFF;
+        font-size: 0.92rem;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(255, 46, 147, 0.32);
+        transition: transform 0.14s ease;
+      }
+      .pod-hub-btn:active { transform: scale(0.97); }
+
+      /* Modal Podcast Player */
+      .pod-modal { z-index: 67; }
+      .pod-modal-box {
+        max-width: 500px;
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .pod-version-pill {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #7B2CBF;
+        background: #F4EBFF;
+        padding: 2px 8px;
+        border-radius: 999px;
+        margin-left: 6px;
+        vertical-align: middle;
+      }
+      .pod-toast {
+        background: linear-gradient(135deg, #00C853, #00897B);
+        color: #FFFFFF;
+        font-size: 0.82rem;
+        font-weight: 900;
+        text-align: center;
+        padding: 8px 10px;
+        border-radius: 12px;
+        margin-bottom: 8px;
+      }
+      .pod-scroll-area {
+        overflow-y: auto;
+        flex: 1;
+        padding-right: 2px;
+      }
+      .pod-pl-label {
+        font-size: 0.78rem;
+        font-weight: 900;
+        color: #5A467A;
+        margin-bottom: 4px;
+      }
+      .pod-pl-select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 2px solid #D8C5F5;
+        border-radius: 13px;
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #1E1038;
+        background: #FFFFFF;
+        margin-bottom: 10px;
+        outline: none;
+      }
+
+      /* Thẻ Now Playing phong cách Podcast Neon */
+      .pod-stage-card {
+        background: linear-gradient(155deg, #250D4D, #13062B);
+        border: 2.5px solid #00F0FF;
+        border-radius: 24px;
+        padding: 16px 14px 14px;
+        text-align: center;
+        color: #FFFFFF;
+        margin-bottom: 12px;
+        box-shadow: 0 10px 24px rgba(19, 6, 43, 0.35);
+      }
+      .pod-stage-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .pod-track-pill {
+        background: rgba(255, 255, 255, 0.14);
+        color: #B8F3FF;
+        font-size: 0.76rem;
+        font-weight: 900;
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+      .pod-wave {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: 16px;
+      }
+      .pod-wave span {
+        width: 3.5px;
+        height: 5px;
+        border-radius: 999px;
+        background: #FF2E93;
+        transition: height 0.2s ease;
+      }
+      .pod-stage-card.is-playing .pod-wave span {
+        animation: podWaveAnim 0.85s ease-in-out infinite;
+      }
+      .pod-stage-card.is-playing .pod-wave span:nth-child(2) {
+        background: #00F0FF;
+        animation-delay: 0.18s;
+      }
+      .pod-stage-card.is-playing .pod-wave span:nth-child(3) {
+        background: #FFD166;
+        animation-delay: 0.34s;
+      }
+      .pod-stage-card.is-playing .pod-wave span:nth-child(4) {
+        background: #00E676;
+        animation-delay: 0.5s;
+      }
+      @keyframes podWaveAnim {
+        0%, 100% { height: 5px; }
+        50% { height: 16px; }
+      }
+
+      .pod-now-box {
+        background: #FFFFFF;
+        border-radius: 18px;
+        padding: 16px 12px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: transform 0.12s ease;
+      }
+      .pod-now-box:active { transform: scale(0.98); }
+      .pod-now-icon {
+        font-size: 2.2rem;
+        line-height: 1.1;
+        margin-bottom: 4px;
+      }
+      .pod-now-hanzi {
+        font-size: 2.55rem;
+        font-weight: 900;
+        color: #1E1038;
+        line-height: 1.18;
+        word-break: break-word;
+      }
+      .pod-now-hanzi.long-text {
+        font-size: 1.55rem;
+      }
+      .pod-now-pinyin {
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: #C4126B;
+        margin-top: 5px;
+      }
+      .pod-now-meaning {
+        font-size: 1.04rem;
+        font-weight: 900;
+        color: #362259;
+        margin-top: 7px;
+        padding-top: 7px;
+        border-top: 1.5px dashed #E5D6FA;
+      }
+      .pod-now-submeaning {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #7A689C;
+        margin-top: 2px;
+      }
+      .pod-tap-hint {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #9A8BB8;
+        margin-top: 6px;
+      }
+
+      .pod-progress-track {
+        width: 100%;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+      .pod-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #FF2E93, #00F0FF);
+        transition: width 0.25s ease;
+      }
+      .pod-status-line {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #FFD166;
+        min-height: 20px;
+        margin-bottom: 12px;
+      }
+
+      /* Cụm nút Trước / Phát-Dừng / Tiếp theo */
+      .pod-main-controls {
+        display: grid;
+        grid-template-columns: 1fr 1.25fr 1fr;
+        gap: 10px;
+        align-items: center;
+      }
+      .pod-ctrl-nav {
+        border: 2px solid rgba(255, 255, 255, 0.26);
+        background: rgba(255, 255, 255, 0.12);
+        color: #FFFFFF;
+        font-size: 0.9rem;
+        font-weight: 900;
+        padding: 13px 8px;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: transform 0.12s ease;
+      }
+      .pod-ctrl-nav:active:not(:disabled) { transform: scale(0.94); }
+      .pod-ctrl-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+      .pod-ctrl-play {
+        border: none;
+        background: linear-gradient(135deg, #FF2E93, #FF9F1C);
+        color: #FFFFFF;
+        font-size: 1.55rem;
+        font-weight: 900;
+        padding: 13px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(255, 46, 147, 0.5);
+        transition: transform 0.12s ease;
+      }
+      .pod-ctrl-play:active { transform: scale(0.94); }
+      .pod-ctrl-play.playing {
+        background: linear-gradient(135deg, #00C853, #00B4D8);
+        box-shadow: 0 6px 20px rgba(0, 200, 83, 0.45);
+      }
+
+      /* Thanh tùy chỉnh nhanh */
+      .pod-opts-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .pod-opt-chip {
+        flex: 1;
+        min-width: 112px;
+        border: 1.5px solid #DFCEF7;
+        background: #F7F2FF;
+        color: #463269;
+        font-size: 0.76rem;
+        font-weight: 800;
+        padding: 8px 8px;
+        border-radius: 11px;
+        cursor: pointer;
+      }
+      .pod-opt-chip.on {
+        background: #EDE0FF;
+        border-color: #9B5DE5;
+        color: #6B21A8;
+      }
+
+      /* Danh sách phát bên dưới */
+      .pod-queue-title {
+        font-size: 0.82rem;
+        font-weight: 900;
+        color: #7B2CBF;
+        margin-bottom: 7px;
+      }
+      .pod-queue-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-bottom: 6px;
+      }
+      .pod-q-row {
+        width: 100%;
+        border: 1.5px solid #E5D6FA;
+        background: #FAF7FF;
+        border-radius: 13px;
+        padding: 9px 11px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .pod-q-row.active {
+        border: 2px solid #FF2E93;
+        background: #FFF0F7;
+      }
+      .pod-q-num {
+        width: 24px;
+        font-size: 0.78rem;
+        font-weight: 900;
+        color: #7A689C;
+        text-align: center;
+        flex-shrink: 0;
+      }
+      .pod-q-row.active .pod-q-num { color: #FF2E93; }
+      .pod-q-main { min-width: 0; flex: 1; }
+      .pod-q-zh {
+        font-size: 0.98rem;
+        font-weight: 900;
+        color: #1E1038;
+      }
+      .pod-q-py {
+        font-size: 0.78rem;
+        font-weight: 800;
+        margin-left: 5px;
+      }
+      .pod-q-mean {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #5A467A;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pod-q-icon {
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // ===== NÚT MỞ PODCAST TRONG TAB LUYỆN TẬP =====
+  function ensurePodcastHubBtn() {
+    if ($id('pod-hub-bar')) return true;
+    const islandList = $id('island-list');
+    if (!islandList || !islandList.parentNode) return false;
+
+    const bar = document.createElement('div');
+    bar.id = 'pod-hub-bar';
+    bar.className = 'pod-hub-bar';
+    bar.innerHTML = `<button id="btn-open-podcast" class="pod-hub-btn" type="button"></button>`;
+
+    islandList.parentNode.insertBefore(bar, islandList);
+    $id('btn-open-podcast').addEventListener('click', openPodcastModal);
+    updatePodcastHubBtn();
+    return true;
+  }
+
+  function updatePodcastHubBtn() {
+    const btn = $id('btn-open-podcast');
+    if (btn) btn.textContent = pdt().hubBtn;
+  }
+
+  // ===== MODAL PODCAST =====
+  function ensurePodcastModal() {
+    if ($id('modal-podcast')) return;
+    const modal = document.createElement('div');
+    modal.id = 'modal-podcast';
+    modal.className = 'modal pod-modal hidden';
+    modal.innerHTML = `
+      <div class="modal-content pod-modal-box">
+        <div class="modal-header">
+          <h2 id="pod-modal-title"></h2>
+          <button id="btn-close-pod" class="close-btn" type="button">✕</button>
+        </div>
+
+        <div id="pod-toast" class="pod-toast hidden"></div>
+
+        <div class="pod-scroll-area">
+          <div id="pod-pl-label" class="pod-pl-label"></div>
+          <select id="pod-pl-select" class="pod-pl-select"></select>
+
+          <div id="pod-stage-card" class="pod-stage-card">
+            <div class="pod-stage-top">
+              <span id="pod-track-pill" class="pod-track-pill"></span>
+              <div class="pod-wave"><span></span><span></span><span></span><span></span></div>
+            </div>
+
+            <div id="pod-now-box" class="pod-now-box">
+              <div id="pod-now-icon" class="pod-now-icon">🎧</div>
+              <div id="pod-now-hanzi" class="pod-now-hanzi"></div>
+              <div id="pod-now-pinyin" class="pod-now-pinyin dt-py"></div>
+              <div id="pod-now-meaning" class="pod-now-meaning"></div>
+              <div id="pod-now-submeaning" class="pod-now-submeaning"></div>
+              <div id="pod-tap-hint" class="pod-tap-hint"></div>
+            </div>
+
+            <div class="pod-progress-track">
+              <div id="pod-progress-fill" class="pod-progress-fill" style="width:0%"></div>
+            </div>
+            <div id="pod-status-line" class="pod-status-line"></div>
+
+            <div class="pod-main-controls">
+              <button id="pod-btn-prev" class="pod-ctrl-nav" type="button"></button>
+              <button id="pod-btn-play" class="pod-ctrl-play" type="button">▶️</button>
+              <button id="pod-btn-next" class="pod-ctrl-nav" type="button"></button>
+            </div>
+          </div>
+
+          <div class="pod-opts-grid">
+            <button id="pod-opt-rep" class="pod-opt-chip" type="button"></button>
+            <button id="pod-opt-meaning" class="pod-opt-chip" type="button"></button>
+            <button id="pod-opt-speed" class="pod-opt-chip" type="button"></button>
+            <button id="pod-opt-shuffle" class="pod-opt-chip" type="button"></button>
+            <button id="pod-opt-loop" class="pod-opt-chip" type="button"></button>
+          </div>
+
+          <div id="pod-queue-title" class="pod-queue-title"></div>
+          <div id="pod-queue-list" class="pod-queue-list"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    $id('btn-close-pod').addEventListener('click', () => {
+      stopPlayback(true);
+      $id('modal-podcast').classList.add('hidden');
+    });
+
+    $id('pod-pl-select').addEventListener('change', (e) => {
+      const wasPlaying = isPlaying;
+      stopPlayback(false);
+      selectedPlaylistId = e.target.value;
+      loadSelectedPlaylist(true);
+      renderAllPodcastUI();
+      if (wasPlaying && playlistItems.length) startPlayingCurrent();
+    });
+
+    $id('pod-now-box').addEventListener('click', () => {
+      if (playlistItems[currentIdx]) playSinglePreview(playlistItems[currentIdx]);
+    });
+
+    $id('pod-btn-prev').addEventListener('click', () => stepTrack(-1));
+    $id('pod-btn-next').addEventListener('click', () => stepTrack(1));
+    $id('pod-btn-play').addEventListener('click', () => {
+      if (isPlaying) {
+        stopPlayback(true);
+      } else {
+        startPlayingCurrent();
+      }
+    });
+
+    $id('pod-opt-rep').addEventListener('click', () => {
+      podCfg.zhRepeats = (podCfg.zhRepeats % 3) + 1;
+      savePodSettings();
+      renderOptionChips();
+    });
+
+    $id('pod-opt-meaning').addEventListener('click', () => {
+      podCfg.readMeaning = !podCfg.readMeaning;
+      savePodSettings();
+      renderOptionChips();
+    });
+
+    $id('pod-opt-speed').addEventListener('click', () => {
+      podCfg.slowSpeed = !podCfg.slowSpeed;
+      savePodSettings();
+      renderOptionChips();
+    });
+
+    $id('pod-opt-shuffle').addEventListener('click', () => {
+      const wasPlaying = isPlaying;
+      stopPlayback(false);
+      podCfg.shuffle = !podCfg.shuffle;
+      savePodSettings();
+      loadSelectedPlaylist(true);
+      renderAllPodcastUI();
+      if (wasPlaying && playlistItems.length) startPlayingCurrent();
+    });
+
+    $id('pod-opt-loop').addEventListener('click', () => {
+      podCfg.loop = !podCfg.loop;
+      savePodSettings();
+      renderOptionChips();
+      updatePlayerStateUI();
+    });
+  }
+
+  function openPodcastModal() {
+    ensurePodcastModal();
+    loadSelectedPlaylist(false);
+    currentStatusText = pdt().statusPaused;
+    $id('modal-podcast').classList.remove('hidden');
+    renderAllPodcastUI();
+  }
+
+  function renderAllPodcastUI() {
+    $id('pod-modal-title').innerHTML = `${pdt().modalTitle}<span class="pod-version-pill">v2.2</span>`;
+    $id('pod-pl-label').textContent = pdt().playlistLabel;
+
+    // Danh sách lựa chọn Playlist
+    const select = $id('pod-pl-select');
+    const lists = getAvailablePlaylists();
+    select.innerHTML = '';
+    lists.forEach((pl) => {
+      const opt = document.createElement('option');
+      opt.value = pl.id;
+      opt.textContent = pl.label;
+      select.appendChild(opt);
+    });
+    select.value = selectedPlaylistId;
+
+    $id('pod-btn-prev').textContent = pdt().btnPrev;
+    $id('pod-btn-next').textContent = pdt().btnNext;
+    $id('pod-tap-hint').textContent = pdt().tapReplayHint;
+
+    renderOptionChips();
+    renderNowPlayingCard();
+    renderQueueList();
+    updatePlayerStateUI();
+  }
+
+  function renderOptionChips() {
+    const repBtn = $id('pod-opt-rep');
+    const meanBtn = $id('pod-opt-meaning');
+    const spdBtn = $id('pod-opt-speed');
+    const shufBtn = $id('pod-opt-shuffle');
+    const loopBtn = $id('pod-opt-loop');
+
+    if (repBtn) {
+      repBtn.textContent = pdt().optRep(podCfg.zhRepeats);
+      repBtn.classList.add('on');
+    }
+    if (meanBtn) {
+      meanBtn.textContent = podCfg.readMeaning ? pdt().optMeaningOn : pdt().optMeaningOff;
+      meanBtn.classList.toggle('on', podCfg.readMeaning);
+    }
+    if (spdBtn) {
+      spdBtn.textContent = podCfg.slowSpeed ? pdt().optSpeedSlow : pdt().optSpeedNormal;
+      spdBtn.classList.toggle('on', podCfg.slowSpeed);
+    }
+    if (shufBtn) {
+      shufBtn.textContent = podCfg.shuffle ? pdt().optShuffleOn : pdt().optShuffleOff;
+      shufBtn.classList.toggle('on', podCfg.shuffle);
+    }
+    if (loopBtn) {
+      loopBtn.textContent = podCfg.loop ? pdt().optLoopOn : pdt().optLoopOff;
+      loopBtn.classList.toggle('on', podCfg.loop);
+    }
+  }
+
+  function renderNowPlayingCard() {
+    const item = playlistItems[currentIdx];
+    const total = playlistItems.length;
+
+    if (!item) {
+      $id('pod-track-pill').textContent = '0 / 0';
+      $id('pod-now-icon').textContent = '🎧';
+      $id('pod-now-hanzi').textContent = pdt().emptyList;
+      $id('pod-now-hanzi').classList.add('long-text');
+      $id('pod-now-pinyin').textContent = '';
+      $id('pod-now-meaning').textContent = '';
+      $id('pod-now-submeaning').textContent = '';
+      $id('pod-progress-fill').style.width = '0%';
+      return;
+    }
+
+    const lang = getLang();
+    const primaryMeaning = lang === 'en' ? (item.en || item.vi) : (item.vi || item.en);
+    const secondaryMeaning = lang === 'en' ? item.vi : item.en;
+
+    $id('pod-track-pill').textContent = pdt().trackPos(currentIdx + 1, total);
+    $id('pod-now-icon').textContent = item.icon || '🎧';
+
+    const hzEl = $id('pod-now-hanzi');
+    hzEl.textContent = item.hanzi;
+    hzEl.classList.toggle('long-text', item.hanzi.length > 4);
+
+    // Xóa dataset.toneRaw để daily_quests_tones.js tự tô lại 4 màu thanh điệu ngay lập tức
+    const pyEl = $id('pod-now-pinyin');
+    delete pyEl.dataset.toneRaw;
+    pyEl.textContent = item.pinyin || '';
+
+    $id('pod-now-meaning').textContent = primaryMeaning;
+    const subEl = $id('pod-now-submeaning');
+    subEl.textContent = (secondaryMeaning && secondaryMeaning !== primaryMeaning) ? secondaryMeaning : '';
+
+    const pct = total ? Math.round(((currentIdx + 1) / total) * 100) : 0;
+    $id('pod-progress-fill').style.width = `${pct}%`;
+  }
+
+  function updatePlayerStateUI() {
+    const stageCard = $id('pod-stage-card');
+    const playBtn = $id('pod-btn-play');
+    const prevBtn = $id('pod-btn-prev');
+    const nextBtn = $id('pod-btn-next');
+    const statusEl = $id('pod-status-line');
+
+    if (stageCard) stageCard.classList.toggle('is-playing', isPlaying);
+    if (playBtn) {
+      playBtn.textContent = isPlaying ? '⏸️' : '▶️';
+      playBtn.classList.toggle('playing', isPlaying);
+      playBtn.disabled = !playlistItems.length;
+    }
+    if (prevBtn) prevBtn.disabled = !playlistItems.length || (!podCfg.loop && currentIdx <= 0);
+    if (nextBtn) nextBtn.disabled = !playlistItems.length || (!podCfg.loop && currentIdx >= playlistItems.length - 1);
+    if (statusEl) statusEl.textContent = currentStatusText || pdt().statusPaused;
+  }
+
+  function renderQueueList() {
+    const titleEl = $id('pod-queue-title');
+    const listEl = $id('pod-queue-list');
+    if (!titleEl || !listEl) return;
+
+    titleEl.textContent = pdt().queueTitle(playlistItems.length);
+    listEl.innerHTML = '';
+
+    if (!playlistItems.length) {
+      listEl.innerHTML = `<div style="text-align:center;color:#6B5A8E;font-weight:700;padding:16px;">${pdt().emptyList}</div>`;
+      return;
+    }
+
+    const lang = getLang();
+    playlistItems.forEach((item, idx) => {
+      const meaning = lang === 'en' ? (item.en || item.vi) : (item.vi || item.en);
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'pod-q-row' + (idx === currentIdx ? ' active' : '');
+      row.dataset.idx = String(idx);
+      row.innerHTML = `
+        <span class="pod-q-num">${idx === currentIdx ? '🔊' : (idx + 1)}</span>
+        <div class="pod-q-main">
+          <div>
+            <span class="pod-q-zh">${esc(item.hanzi)}</span>
+            <span class="pod-q-py dt-py">${esc(item.pinyin)}</span>
+          </div>
+          <div class="pod-q-mean">${esc(meaning)}</div>
+        </div>
+        <span class="pod-q-icon">${esc(item.icon || '🎧')}</span>
+      `;
+      row.addEventListener('click', () => jumpToTrack(idx));
+      listEl.appendChild(row);
+    });
+  }
+
+  function highlightActiveQueueRow() {
+    document.querySelectorAll('#pod-queue-list .pod-q-row').forEach((row) => {
+      const idx = Number(row.dataset.idx);
+      const isActive = idx === currentIdx;
+      row.classList.toggle('active', isActive);
+      const numEl = row.querySelector('.pod-q-num');
+      if (numEl) numEl.textContent = isActive ? '🔊' : String(idx + 1);
+      if (isActive) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  }
+
+  // ===== KHỞI TẠO =====
+  function initPodcastAddon() {
+    injectPodcastStyles();
+
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      if (ensurePodcastHubBtn() || tries > 55) {
+        clearInterval(timer);
+      }
+    }, 180);
+
+    const langBtn = $id('btn-lang');
+    if (langBtn) {
+      langBtn.addEventListener('click', () => {
+        setTimeout(() => {
+          updatePodcastHubBtn();
+          if ($id('modal-podcast') && !$id('modal-podcast').classList.contains('hidden')) {
+            renderAllPodcastUI();
+          }
+        }, 35);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPodcastAddon);
+  } else {
+    initPodcastAddon();
+  }
+})();
