@@ -1,4 +1,4 @@
-// ===== LEARN CHINESE HSK 1 - UPDATE 2.2 (PODCAST AUDIO REVIEW PLAYER) =====
+// ===== LEARN CHINESE HSK 1 - UPDATE 2.2.1 (FULL-SCREEN PODCAST PLAYER & NO AUTO-SCROLL) =====
 (function () {
   const POD_SETTINGS_KEY = 'hsk1_kids_podcast_v1';
 
@@ -19,7 +19,8 @@
       statusSpeakingMeaning: '🇻🇳 Đang đọc nghĩa tiếng Việt...',
       statusNextGap: '⏭️ Chuẩn bị sang từ tiếp theo...',
       statusFinished: '🎉 Đã nghe hết danh sách phát!',
-      tapReplayHint: 'Chạm vào chữ Hán để nghe lại từ này ngay',
+      tapReplayHint: 'Chạm vào thẻ chữ Hán để nghe lại từ này ngay',
+      scrollBelowHint: '⬇️ Vuốt xuống để đổi danh sách phát & xem toàn bộ từ',
       btnPrev: '⏮️ Trước',
       btnNext: 'Tiếp ⏭️',
       optRep: (n) => `🔁 Đọc Trung x${n}`,
@@ -52,6 +53,7 @@
       statusNextGap: '⏭️ Moving to next track...',
       statusFinished: '🎉 Finished the entire playlist!',
       tapReplayHint: 'Tap the Hanzi card to replay this word',
+      scrollBelowHint: '⬇️ Scroll down to switch playlist or pick a word',
       btnPrev: '⏮️ Prev',
       btnNext: 'Next ⏭️',
       optRep: (n) => `🔁 Repeat ZH x${n}`,
@@ -147,7 +149,7 @@
     const lists = [];
     const allIslands = (typeof islandsData !== 'undefined' && Array.isArray(islandsData)) ? islandsData : [];
 
-    // 1. Từ đã học (fallback sang Màn 1 nếu bé chưa mở thẻ nào)
+    // 1. Từ đã học (fallback sang Màn 1 nếu chưa học thẻ nào)
     const learnedSet = new Set();
     if (typeof state !== 'undefined' && state && state.islandsProgress) {
       Object.values(state.islandsProgress).forEach((p) => {
@@ -187,7 +189,7 @@
       });
     }
 
-    // 3. Từ đã tra trong Từ điển 2 trong 1
+    // 3. Từ đã tra trong Từ điển
     try {
       const rawDict = localStorage.getItem('hsk1_kids_dict_v1');
       if (rawDict) {
@@ -215,7 +217,7 @@
       });
     }
 
-    // 5. Kho 75 câu giao tiếp HSK 1
+    // 5. Kho câu giao tiếp HSK 1
     if (Array.isArray(window.HSK1_SENTENCES) && window.HSK1_SENTENCES.length) {
       const sentItems = window.HSK1_SENTENCES.map((s) => ({
         id: s.id,
@@ -327,7 +329,6 @@
       u.onend = finish;
       u.onerror = finish;
 
-      // Chống treo trên iOS Safari nếu trình duyệt không trả về sự kiện onend
       const estMs = Math.max(3600, Math.min(12000, text.length * 460 + 2000));
       watchdog = setTimeout(finish, estMs);
 
@@ -499,15 +500,22 @@
     }
   }
 
+  function scrollPlayerToTop() {
+    const area = $id('pod-scroll-area');
+    if (area) area.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function jumpToTrack(idx) {
     if (idx < 0 || idx >= playlistItems.length) return;
     currentIdx = idx;
+    scrollPlayerToTop();
     startPlayingCurrent();
   }
 
-  // ===== CHÈN CSS (BAO GỒM QUY TẮC ẨN/HIỆN ĐỒNG BỘ VỚI UI_NAV.JS) =====
+  // ===== CHÈN CSS (FULL-SCREEN WORD STAGE + KHÔNG TỰ KÉO XUỐNG) =====
   function injectPodcastStyles() {
-    if ($id('update-2-2-pod-styles')) return;
+    const old = $id('update-2-2-pod-styles');
+    if (old) old.remove();
     const style = document.createElement('style');
     style.id = 'update-2-2-pod-styles';
     style.textContent = `
@@ -527,9 +535,7 @@
         border-radius: 20px !important;
       }
 
-      .pod-hub-bar {
-        margin: -8px 0 18px;
-      }
+      .pod-hub-bar { margin: -8px 0 18px; }
       .pod-hub-btn {
         width: 100%;
         border: 2px solid #FF77C8;
@@ -545,13 +551,24 @@
       }
       .pod-hub-btn:active { transform: scale(0.97); }
 
-      /* Modal Podcast Player */
-      .pod-modal { z-index: 67; }
+      /* Modal Podcast Full-Screen Feel trên iPhone */
+      .pod-modal {
+        z-index: 67;
+        padding: 10px !important;
+      }
       .pod-modal-box {
-        max-width: 500px;
-        max-height: 92vh;
+        width: 100% !important;
+        max-width: 520px !important;
+        height: 94vh;
+        height: 94dvh;
+        max-height: 94dvh !important;
+        padding: 14px 14px 12px !important;
         display: flex;
         flex-direction: column;
+      }
+      .pod-modal-box .modal-header {
+        margin-bottom: 8px;
+        flex-shrink: 0;
       }
       .pod-version-pill {
         font-size: 0.7rem;
@@ -572,40 +589,37 @@
         padding: 8px 10px;
         border-radius: 12px;
         margin-bottom: 8px;
+        flex-shrink: 0;
       }
       .pod-scroll-area {
         overflow-y: auto;
         flex: 1;
+        min-height: 0;
         padding-right: 2px;
-      }
-      .pod-pl-label {
-        font-size: 0.78rem;
-        font-weight: 900;
-        color: #5A467A;
-        margin-bottom: 4px;
-      }
-      .pod-pl-select {
-        width: 100%;
-        padding: 10px 12px;
-        border: 2px solid #D8C5F5;
-        border-radius: 13px;
-        font-size: 0.88rem;
-        font-weight: 800;
-        color: #1E1038;
-        background: #FFFFFF;
-        margin-bottom: 10px;
-        outline: none;
+        -webkit-overflow-scrolling: touch;
       }
 
-      /* Thẻ Now Playing phong cách Podcast Neon */
+      /* KHỐI NỘI DUNG TỪ CHIẾM TRỌN MÀN HÌNH (HERO STAGE) */
+      .pod-hero-screen {
+        min-height: calc(94vh - 86px);
+        min-height: calc(94dvh - 86px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-bottom: 6px;
+        box-sizing: border-box;
+      }
       .pod-stage-card {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
         background: linear-gradient(155deg, #250D4D, #13062B);
         border: 2.5px solid #00F0FF;
         border-radius: 24px;
-        padding: 16px 14px 14px;
+        padding: 16px 14px 15px;
         text-align: center;
         color: #FFFFFF;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
         box-shadow: 0 10px 24px rgba(19, 6, 43, 0.35);
       }
       .pod-stage-top {
@@ -613,25 +627,26 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
+        flex-shrink: 0;
       }
       .pod-track-pill {
-        background: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.16);
         color: #B8F3FF;
-        font-size: 0.76rem;
+        font-size: 0.82rem;
         font-weight: 900;
-        padding: 4px 10px;
+        padding: 5px 12px;
         border-radius: 999px;
       }
       .pod-wave {
         display: inline-flex;
         align-items: flex-end;
         gap: 3px;
-        height: 16px;
+        height: 18px;
       }
       .pod-wave span {
-        width: 3.5px;
-        height: 5px;
+        width: 4px;
+        height: 6px;
         border-radius: 999px;
         background: #FF2E93;
         transition: height 0.2s ease;
@@ -652,68 +667,79 @@
         animation-delay: 0.5s;
       }
       @keyframes podWaveAnim {
-        0%, 100% { height: 5px; }
-        50% { height: 16px; }
+        0%, 100% { height: 6px; }
+        50% { height: 18px; }
       }
 
+      /* Thẻ chữ Hán giãn rộng chiếm trọng tâm màn hình */
       .pod-now-box {
+        flex: 1;
+        min-height: 260px;
         background: #FFFFFF;
-        border-radius: 18px;
-        padding: 16px 12px;
-        margin-bottom: 10px;
+        border-radius: 20px;
+        padding: 22px 16px;
+        margin-bottom: 12px;
         cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
         transition: transform 0.12s ease;
       }
-      .pod-now-box:active { transform: scale(0.98); }
+      .pod-now-box:active { transform: scale(0.985); }
       .pod-now-icon {
-        font-size: 2.2rem;
+        font-size: 3.3rem;
         line-height: 1.1;
-        margin-bottom: 4px;
+        margin-bottom: 8px;
       }
       .pod-now-hanzi {
-        font-size: 2.55rem;
+        font-size: 4rem;
         font-weight: 900;
         color: #1E1038;
-        line-height: 1.18;
+        line-height: 1.15;
         word-break: break-word;
       }
       .pod-now-hanzi.long-text {
-        font-size: 1.55rem;
+        font-size: 2.1rem;
+        line-height: 1.28;
       }
       .pod-now-pinyin {
-        font-size: 1.15rem;
+        font-size: 1.55rem;
         font-weight: 900;
         color: #C4126B;
-        margin-top: 5px;
+        margin-top: 8px;
       }
       .pod-now-meaning {
-        font-size: 1.04rem;
+        width: 100%;
+        font-size: 1.38rem;
         font-weight: 900;
-        color: #362259;
-        margin-top: 7px;
-        padding-top: 7px;
-        border-top: 1.5px dashed #E5D6FA;
+        color: #2B1650;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 2px dashed #E5D6FA;
+        line-height: 1.3;
       }
       .pod-now-submeaning {
-        font-size: 0.8rem;
+        font-size: 1.02rem;
         font-weight: 700;
         color: #7A689C;
-        margin-top: 2px;
+        margin-top: 4px;
       }
       .pod-tap-hint {
-        font-size: 0.72rem;
+        font-size: 0.76rem;
         font-weight: 700;
         color: #9A8BB8;
-        margin-top: 6px;
+        margin-top: 12px;
       }
 
       .pod-progress-track {
         width: 100%;
-        height: 6px;
+        height: 7px;
         background: rgba(255, 255, 255, 0.18);
         border-radius: 999px;
         overflow: hidden;
         margin-bottom: 8px;
+        flex-shrink: 0;
       }
       .pod-progress-fill {
         height: 100%;
@@ -721,11 +747,12 @@
         transition: width 0.25s ease;
       }
       .pod-status-line {
-        font-size: 0.8rem;
+        font-size: 0.84rem;
         font-weight: 800;
         color: #FFD166;
-        min-height: 20px;
+        min-height: 22px;
         margin-bottom: 12px;
+        flex-shrink: 0;
       }
 
       /* Cụm nút Trước / Phát-Dừng / Tiếp theo */
@@ -734,14 +761,15 @@
         grid-template-columns: 1fr 1.25fr 1fr;
         gap: 10px;
         align-items: center;
+        flex-shrink: 0;
       }
       .pod-ctrl-nav {
-        border: 2px solid rgba(255, 255, 255, 0.26);
-        background: rgba(255, 255, 255, 0.12);
+        border: 2px solid rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.13);
         color: #FFFFFF;
-        font-size: 0.9rem;
+        font-size: 0.94rem;
         font-weight: 900;
-        padding: 13px 8px;
+        padding: 14px 8px;
         border-radius: 16px;
         cursor: pointer;
         transition: transform 0.12s ease;
@@ -752,9 +780,9 @@
         border: none;
         background: linear-gradient(135deg, #FF2E93, #FF9F1C);
         color: #FFFFFF;
-        font-size: 1.55rem;
+        font-size: 1.7rem;
         font-weight: 900;
-        padding: 13px 10px;
+        padding: 14px 10px;
         border-radius: 999px;
         cursor: pointer;
         box-shadow: 0 6px 20px rgba(255, 46, 147, 0.5);
@@ -766,12 +794,13 @@
         box-shadow: 0 6px 20px rgba(0, 200, 83, 0.45);
       }
 
-      /* Thanh tùy chỉnh nhanh */
+      /* Thanh tùy chỉnh nhanh nằm gọn ngay đáy khung hình đầu tiên */
       .pod-opts-grid {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        margin-bottom: 12px;
+        margin-bottom: 6px;
+        flex-shrink: 0;
       }
       .pod-opt-chip {
         flex: 1;
@@ -790,8 +819,39 @@
         border-color: #9B5DE5;
         color: #6B21A8;
       }
+      .pod-scroll-hint {
+        text-align: center;
+        font-size: 0.74rem;
+        font-weight: 800;
+        color: #8474A6;
+        padding: 2px 0 0;
+        flex-shrink: 0;
+      }
 
-      /* Danh sách phát bên dưới */
+      /* PHẦN PHỤ NẰM BÊN DƯỚI (ĐỔI DANH SÁCH & DANH SÁCH TẬP) */
+      .pod-below-section {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 2px dashed #E5D6FA;
+      }
+      .pod-pl-label {
+        font-size: 0.82rem;
+        font-weight: 900;
+        color: #5A467A;
+        margin-bottom: 5px;
+      }
+      .pod-pl-select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 2px solid #D8C5F5;
+        border-radius: 13px;
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #1E1038;
+        background: #FFFFFF;
+        margin-bottom: 12px;
+        outline: none;
+      }
       .pod-queue-title {
         font-size: 0.82rem;
         font-weight: 900;
@@ -802,7 +862,7 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding-bottom: 6px;
+        padding-bottom: 10px;
       }
       .pod-q-row {
         width: 100%;
@@ -894,47 +954,55 @@
 
         <div id="pod-toast" class="pod-toast hidden"></div>
 
-        <div class="pod-scroll-area">
-          <div id="pod-pl-label" class="pod-pl-label"></div>
-          <select id="pod-pl-select" class="pod-pl-select"></select>
+        <div id="pod-scroll-area" class="pod-scroll-area">
+          <!-- KHỐI CHÍNH CHIẾM TRỌN MÀN HÌNH -->
+          <div class="pod-hero-screen">
+            <div id="pod-stage-card" class="pod-stage-card">
+              <div class="pod-stage-top">
+                <span id="pod-track-pill" class="pod-track-pill"></span>
+                <div class="pod-wave"><span></span><span></span><span></span><span></span></div>
+              </div>
 
-          <div id="pod-stage-card" class="pod-stage-card">
-            <div class="pod-stage-top">
-              <span id="pod-track-pill" class="pod-track-pill"></span>
-              <div class="pod-wave"><span></span><span></span><span></span><span></span></div>
+              <div id="pod-now-box" class="pod-now-box">
+                <div id="pod-now-icon" class="pod-now-icon">🎧</div>
+                <div id="pod-now-hanzi" class="pod-now-hanzi"></div>
+                <div id="pod-now-pinyin" class="pod-now-pinyin dt-py"></div>
+                <div id="pod-now-meaning" class="pod-now-meaning"></div>
+                <div id="pod-now-submeaning" class="pod-now-submeaning"></div>
+                <div id="pod-tap-hint" class="pod-tap-hint"></div>
+              </div>
+
+              <div class="pod-progress-track">
+                <div id="pod-progress-fill" class="pod-progress-fill" style="width:0%"></div>
+              </div>
+              <div id="pod-status-line" class="pod-status-line"></div>
+
+              <div class="pod-main-controls">
+                <button id="pod-btn-prev" class="pod-ctrl-nav" type="button"></button>
+                <button id="pod-btn-play" class="pod-ctrl-play" type="button">▶️</button>
+                <button id="pod-btn-next" class="pod-ctrl-nav" type="button"></button>
+              </div>
             </div>
 
-            <div id="pod-now-box" class="pod-now-box">
-              <div id="pod-now-icon" class="pod-now-icon">🎧</div>
-              <div id="pod-now-hanzi" class="pod-now-hanzi"></div>
-              <div id="pod-now-pinyin" class="pod-now-pinyin dt-py"></div>
-              <div id="pod-now-meaning" class="pod-now-meaning"></div>
-              <div id="pod-now-submeaning" class="pod-now-submeaning"></div>
-              <div id="pod-tap-hint" class="pod-tap-hint"></div>
+            <div class="pod-opts-grid">
+              <button id="pod-opt-rep" class="pod-opt-chip" type="button"></button>
+              <button id="pod-opt-meaning" class="pod-opt-chip" type="button"></button>
+              <button id="pod-opt-speed" class="pod-opt-chip" type="button"></button>
+              <button id="pod-opt-shuffle" class="pod-opt-chip" type="button"></button>
+              <button id="pod-opt-loop" class="pod-opt-chip" type="button"></button>
             </div>
 
-            <div class="pod-progress-track">
-              <div id="pod-progress-fill" class="pod-progress-fill" style="width:0%"></div>
-            </div>
-            <div id="pod-status-line" class="pod-status-line"></div>
-
-            <div class="pod-main-controls">
-              <button id="pod-btn-prev" class="pod-ctrl-nav" type="button"></button>
-              <button id="pod-btn-play" class="pod-ctrl-play" type="button">▶️</button>
-              <button id="pod-btn-next" class="pod-ctrl-nav" type="button"></button>
-            </div>
+            <div id="pod-scroll-hint" class="pod-scroll-hint"></div>
           </div>
 
-          <div class="pod-opts-grid">
-            <button id="pod-opt-rep" class="pod-opt-chip" type="button"></button>
-            <button id="pod-opt-meaning" class="pod-opt-chip" type="button"></button>
-            <button id="pod-opt-speed" class="pod-opt-chip" type="button"></button>
-            <button id="pod-opt-shuffle" class="pod-opt-chip" type="button"></button>
-            <button id="pod-opt-loop" class="pod-opt-chip" type="button"></button>
-          </div>
+          <!-- PHẦN CHỌN DANH SÁCH & DANH SÁCH TẬP NẰM DƯỚI -->
+          <div class="pod-below-section">
+            <div id="pod-pl-label" class="pod-pl-label"></div>
+            <select id="pod-pl-select" class="pod-pl-select"></select>
 
-          <div id="pod-queue-title" class="pod-queue-title"></div>
-          <div id="pod-queue-list" class="pod-queue-list"></div>
+            <div id="pod-queue-title" class="pod-queue-title"></div>
+            <div id="pod-queue-list" class="pod-queue-list"></div>
+          </div>
         </div>
       </div>
     `;
@@ -951,6 +1019,7 @@
       selectedPlaylistId = e.target.value;
       loadSelectedPlaylist(true);
       renderAllPodcastUI();
+      scrollPlayerToTop();
       if (wasPlaying && playlistItems.length) startPlayingCurrent();
     });
 
@@ -1010,13 +1079,15 @@
     currentStatusText = pdt().statusPaused;
     $id('modal-podcast').classList.remove('hidden');
     renderAllPodcastUI();
+    const area = $id('pod-scroll-area');
+    if (area) area.scrollTop = 0;
   }
 
   function renderAllPodcastUI() {
-    $id('pod-modal-title').innerHTML = `${pdt().modalTitle}<span class="pod-version-pill">v2.2</span>`;
+    $id('pod-modal-title').innerHTML = `${pdt().modalTitle}<span class="pod-version-pill">v2.2.1</span>`;
     $id('pod-pl-label').textContent = pdt().playlistLabel;
+    $id('pod-scroll-hint').textContent = pdt().scrollBelowHint;
 
-    // Danh sách lựa chọn Playlist
     const select = $id('pod-pl-select');
     const lists = getAvailablePlaylists();
     select.innerHTML = '';
@@ -1094,7 +1165,6 @@
     hzEl.textContent = item.hanzi;
     hzEl.classList.toggle('long-text', item.hanzi.length > 4);
 
-    // Xóa dataset.toneRaw để daily_quests_tones.js tự tô lại 4 màu thanh điệu ngay lập tức
     const pyEl = $id('pod-now-pinyin');
     delete pyEl.dataset.toneRaw;
     pyEl.textContent = item.pinyin || '';
@@ -1161,6 +1231,7 @@
     });
   }
 
+  // ĐÃ BỎ row.scrollIntoView() để màn hình đứng yên hoàn toàn khi tự động chuyển từ mới
   function highlightActiveQueueRow() {
     document.querySelectorAll('#pod-queue-list .pod-q-row').forEach((row) => {
       const idx = Number(row.dataset.idx);
@@ -1168,9 +1239,6 @@
       row.classList.toggle('active', isActive);
       const numEl = row.querySelector('.pod-q-num');
       if (numEl) numEl.textContent = isActive ? '🔊' : String(idx + 1);
-      if (isActive) {
-        row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
     });
   }
 
