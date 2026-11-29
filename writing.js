@@ -1,71 +1,80 @@
-// ===== LEARN CHINESE HSK 1 - UPDATE 1.4 (WRITING PRACTICE HUB) =====
+// ===== LEARN CHINESE HSK 1 - UPDATE 1.4.1 (WRITING HUB: 6 REPS & PREV/NEXT NAV) =====
 (function () {
   const WRITING_KEY = 'hsk1_kids_writing_v1';
+  const REPS_PER_WORD = 6;
 
   const W_TEXT = {
     vi: {
       hubBtn: (done, total) => `✍️ Tập Viết Chữ Đã Học (${done}/${total})`,
       modalTitle: '✍️ Khu Luyện Viết Chữ Hán',
-      progressLabel: (done, total) => `Đã luyện viết xong: ${done} / ${total} từ đã học`,
-      challengeBtn: '⚡ Thử thách viết nhanh 5 chữ (+2 ⭐)',
+      progressLabel: (done, total) => `Đã viết đủ 6/6 lần: ${done} / ${total} từ đã học`,
+      challengeBtn: '⚡ Thử thách viết 5 từ (+2 ⭐)',
       filterAll: 'Tất cả',
-      filterTodo: 'Chưa tô',
-      filterDone: 'Đã tô ✅',
+      filterTodo: 'Chưa xong',
+      filterDone: 'Đủ 6/6 ✅',
       stageAll: 'Tất cả các màn',
       stagePrefix: 'Màn',
       emptyFilter: 'Không có từ nào trong mục lọc này!',
       starterHint: 'Bé chưa học từ mới nào — hệ thống mở sẵn từ của Màn 1 để bé tập viết trước nhé!',
-      traceNow: 'Tập tô',
-      tracedBadge: '✅ Đã tô',
       practiceTitle: '✍️ Tập Viết Chữ Hán',
-      challengeTitle: (cur, total) => `⚡ Thử Thách Viết (${cur}/${total})`,
-      demoBtn: '👀 Xem nét mẫu',
+      challengeTitle: (cur, total) => `⚡ Thử Thách (${cur}/${total})`,
+      repProgress: (cur, total, done) => `Lần viết ${cur}/${total} • Đã xong ${done}/${total}`,
+      repModeTrace: 'Nét mẫu rõ',
+      repModeMemory: 'Nét mờ thử trí nhớ',
+      prevWordBtn: '◀️ Từ trước',
+      nextWordBtn: 'Từ tiếp ▶️',
+      wordPos: (cur, total) => `Từ ${cur} / ${total}`,
+      demoBtn: '👀 Xem mẫu',
       resetBtn: '🔄 Tô lại',
-      listenBtn: '🔊 Nghe đọc',
-      hintStroke: 'Dùng ngón tay tô theo đường nét mờ trên màn hình nhé!',
+      listenBtn: '🔊 Nghe',
+      hintStroke: 'Dùng ngón tay tô theo nét chữ trên màn hình nhé!',
+      hintStrokeMemory: 'Lần nâng cao (nét mờ): Bé tự nhớ thứ tự nét nhé!',
       charDoneNext: '🌟 Đúng rồi! Chuyển sang chữ tiếp theo...',
-      wordDone: '🎉 Tuyệt vời! Bé đã viết xong từ này!',
-      nextWordBtn: 'Từ tiếp theo ➡️',
+      repDoneNext: (done, total) => `⭐ Giỏi quá! Xong lần ${done}/${total}, viết tiếp lần ${done + 1} nào!`,
+      wordDoneAll: '🎉 Xuất sắc! Bé đã tập viết đủ 6/6 lần từ này!',
+      nextChallengeBtn: 'Sang từ tiếp theo ▶️',
       finishChallengeBtn: '🏆 Nhận +2 ⭐ thưởng!',
       loadErr: 'Chữ này chưa tải được dữ liệu nét viết (cần có mạng lần đầu).',
-      winTitle: '🏆 SIÊU ĐỈNH! HOÀN THÀNH 5 CHỮ!',
+      winTitle: '🏆 SIÊU ĐỈNH! HOÀN THÀNH 5 TỪ!',
       winSub: 'Bé được thưởng +2 ⭐ vào túi sao!',
-      winAgain: '⚡ Viết tiếp 5 chữ mới',
-      winClose: 'Đóng lại',
-      logWritingTitle: 'Luyện Viết Chữ Hán',
-      logWritingText: 'Hoàn thành thử thách viết nhanh 5 chữ (+2 ⭐) ✍️'
+      winAgain: '⚡ Viết tiếp 5 từ mới',
+      winClose: 'Đóng lại'
     },
     en: {
       hubBtn: (done, total) => `✍️ Writing Practice (${done}/${total})`,
       modalTitle: '✍️ Hanzi Writing Hub',
-      progressLabel: (done, total) => `Mastered writing: ${done} / ${total} learned words`,
-      challengeBtn: '⚡ Quick 5-Word Challenge (+2 ⭐)',
+      progressLabel: (done, total) => `Completed 6/6 reps: ${done} / ${total} learned words`,
+      challengeBtn: '⚡ 5-Word Writing Challenge (+2 ⭐)',
       filterAll: 'All',
-      filterTodo: 'To Practice',
-      filterDone: 'Done ✅',
+      filterTodo: 'In Progress',
+      filterDone: 'Done 6/6 ✅',
       stageAll: 'All Stages',
       stagePrefix: 'Stage',
       emptyFilter: 'No words match this filter!',
-      starterHint: 'No words studied yet — Stage 1 words are ready for you to try tracing!',
-      traceNow: 'Trace',
-      tracedBadge: '✅ Done',
+      starterHint: 'No words studied yet — Stage 1 words are ready for you to practice!',
       practiceTitle: '✍️ Trace Character',
-      challengeTitle: (cur, total) => `⚡ Writing Challenge (${cur}/${total})`,
+      challengeTitle: (cur, total) => `⚡ Challenge (${cur}/${total})`,
+      repProgress: (cur, total, done) => `Practice ${cur}/${total} • Done ${done}/${total}`,
+      repModeTrace: 'Clear Guide',
+      repModeMemory: 'Faint Guide',
+      prevWordBtn: '◀️ Prev',
+      nextWordBtn: 'Next ▶️',
+      wordPos: (cur, total) => `Word ${cur} / ${total}`,
       demoBtn: '👀 Demo',
       resetBtn: '🔄 Reset',
       listenBtn: '🔊 Listen',
       hintStroke: 'Trace the strokes with your finger or pencil!',
+      hintStrokeMemory: 'Memory round (faint guide): Try tracing from memory!',
       charDoneNext: '🌟 Great! Moving to the next character...',
-      wordDone: '🎉 Awesome! You traced this word!',
-      nextWordBtn: 'Next Word ➡️',
+      repDoneNext: (done, total) => `⭐ Awesome! Finished ${done}/${total}, let's do #${done + 1}!`,
+      wordDoneAll: '🎉 Amazing! You completed all 6/6 practices for this word!',
+      nextChallengeBtn: 'Next Word ▶️',
       finishChallengeBtn: '🏆 Claim +2 ⭐ Reward!',
       loadErr: 'Could not load stroke data (internet required on first load).',
-      winTitle: '🏆 AWESOME! 5 WORDS TRACED!',
+      winTitle: '🏆 AWESOME! 5 WORDS COMPLETED!',
       winSub: 'You earned +2 ⭐ bonus stars!',
-      winAgain: '⚡ Trace 5 More Words',
-      winClose: 'Close',
-      logWritingTitle: 'Writing Practice',
-      logWritingText: 'Completed 5-word writing challenge (+2 ⭐) ✍️'
+      winAgain: '⚡ Practice 5 More Words',
+      winClose: 'Close'
     }
   };
 
@@ -73,13 +82,15 @@
   let activeFilter = 'all';
   let activeStageFilter = 'all';
 
-  // Session state
-  let wMode = 'single'; // 'single' | 'challenge'
+  // Trạng thái phiên tập viết
+  let wMode = 'list'; // 'list' | 'challenge'
   let wQueue = [];
   let wWordIdx = 0;
+  let wRepIdx = 0; // 0..5 (6 lần viết)
   let wCharIdx = 0;
   let wWriter = null;
-  let wWordCompleted = false;
+  let wAutoTimer = null;
+  let wChallengeDoneIds = new Set();
 
   const $id = (id) => document.getElementById(id);
 
@@ -108,12 +119,13 @@
       const raw = localStorage.getItem(WRITING_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.mastered === 'object') {
-          return { mastered: parsed.mastered || {} };
-        }
+        return {
+          mastered: parsed.mastered && typeof parsed.mastered === 'object' ? parsed.mastered : {},
+          reps: parsed.reps && typeof parsed.reps === 'object' ? parsed.reps : {}
+        };
       }
     } catch (e) {}
-    return { mastered: {} };
+    return { mastered: {}, reps: {} };
   }
 
   function saveWritingState() {
@@ -121,8 +133,28 @@
     updateWritingHubButton();
   }
 
+  function getWordRepsDone(wordId) {
+    if (typeof writingState.reps[wordId] === 'number') {
+      return Math.min(REPS_PER_WORD, Math.max(0, writingState.reps[wordId]));
+    }
+    return writingState.mastered[wordId] ? REPS_PER_WORD : 0;
+  }
+
+  function isWordMastered(wordId) {
+    return getWordRepsDone(wordId) >= REPS_PER_WORD;
+  }
+
+  function clearPendingTimer() {
+    if (wAutoTimer) {
+      clearTimeout(wAutoTimer);
+      wAutoTimer = null;
+    }
+  }
+
   function getLearnedTraceableWords() {
-    if (typeof islandsData === 'undefined' || !Array.isArray(islandsData)) return { words: [], isStarter: false };
+    if (typeof islandsData === 'undefined' || !Array.isArray(islandsData)) {
+      return { words: [], isStarter: false };
+    }
 
     const learnedSet = new Set();
     if (typeof state !== 'undefined' && state && state.islandsProgress) {
@@ -144,7 +176,6 @@
 
     if (result.length > 0) return { words: result, isStarter: false };
 
-    // Nếu bé chưa xem thẻ nào, mở sẵn từ Màn 1 để vẫn vào tập viết được ngay
     const stage1 = islandsData.find((i) => i.order === 1);
     const starter = stage1
       ? (stage1.words || [])
@@ -176,7 +207,9 @@
   }
 
   function injectWritingStyles() {
-    if ($id('update-1-4-writing-styles')) return;
+    const old = $id('update-1-4-writing-styles');
+    if (old) old.remove();
+
     const style = document.createElement('style');
     style.id = 'update-1-4-writing-styles';
     style.textContent = `
@@ -324,17 +357,26 @@
         font-weight: 800;
         color: #7A689C;
       }
-      .w-card-check {
+      .w-card-rep-badge {
         position: absolute;
         top: 5px;
         right: 7px;
-        font-size: 0.78rem;
+        font-size: 0.7rem;
+        font-weight: 900;
+        color: #7B2CBF;
+        background: #EFE4FF;
+        padding: 1px 6px;
+        border-radius: 999px;
+      }
+      .w-word-card.mastered .w-card-rep-badge {
+        color: #008A45;
+        background: #D8F8E5;
       }
       .w-card-hanzi {
         font-size: 1.85rem;
         font-weight: 900;
         color: #1E1038;
-        margin-top: 10px;
+        margin-top: 12px;
         line-height: 1.1;
       }
       .w-card-pinyin {
@@ -355,38 +397,127 @@
         padding: 20px 10px;
       }
 
-      /* Khung Tập Tô Chuyên Biệt */
-      .wpad-box { max-width: 420px; text-align: center; }
+      /* Khung Tập Tô 6 Lượt & Điều Hướng Trái/Phải */
+      .wpad-box {
+        max-width: 440px;
+        max-height: 92vh;
+        overflow-y: auto;
+        text-align: center;
+      }
+      .wpad-nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .wpad-nav-btn {
+        border: 2px solid #D8C5F5;
+        background: linear-gradient(135deg, #F8F3FF, #EFE4FF);
+        color: #1E1038;
+        font-size: 0.84rem;
+        font-weight: 900;
+        padding: 8px 12px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: transform 0.12s ease;
+      }
+      .wpad-nav-btn:active:not(:disabled) { transform: scale(0.95); }
+      .wpad-nav-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .wpad-nav-pos {
+        font-size: 0.84rem;
+        font-weight: 900;
+        color: #7B2CBF;
+      }
+
       .wpad-word-info {
         background: #F6F0FF;
         border-radius: 16px;
-        padding: 10px 12px;
+        padding: 9px 12px;
         margin-bottom: 10px;
       }
       .wpad-hanzi-full {
-        font-size: 1.55rem;
+        font-size: 1.5rem;
         font-weight: 900;
         color: #1E1038;
       }
       .wpad-meaning-line {
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         font-weight: 800;
         color: #5A467A;
         margin-top: 2px;
       }
+
+      /* Thanh 6 lần tập viết */
+      .wpad-rep-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #5A467A;
+        margin-bottom: 6px;
+      }
+      .wpad-rep-mode {
+        background: #EFE4FF;
+        color: #7B2CBF;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+      }
+      .wpad-rep-mode.memory {
+        background: #FFF0F7;
+        color: #C4126B;
+      }
+      .wpad-rep-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .wpad-rep-slot {
+        height: 36px;
+        border: 2px solid #DFCEF7;
+        background: #FAF7FF;
+        border-radius: 10px;
+        font-size: 0.86rem;
+        font-weight: 900;
+        color: #6B5A8E;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.12s ease, border-color 0.15s ease;
+      }
+      .wpad-rep-slot.done {
+        border-color: #00C853;
+        background: #E2F8EB;
+        color: #008A45;
+      }
+      .wpad-rep-slot.active {
+        border-color: #FF2E93;
+        background: #FFF0F7;
+        color: #C4126B;
+        transform: scale(1.06);
+        box-shadow: 0 2px 8px rgba(255, 46, 147, 0.28);
+      }
+
       .wpad-tabs {
         display: flex;
         justify-content: center;
         gap: 8px;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
       }
       .wpad-tab-btn {
-        min-width: 44px;
-        height: 44px;
+        min-width: 42px;
+        height: 42px;
         border: 2px solid #D8C5F5;
         background: #FFFFFF;
         border-radius: 12px;
-        font-size: 1.35rem;
+        font-size: 1.3rem;
         font-weight: 900;
         color: #1E1038;
         cursor: pointer;
@@ -400,10 +531,11 @@
         border-color: #00C853;
         background: #E2F8EB;
       }
+
       .wpad-canvas-wrap {
-        width: 240px;
-        height: 240px;
-        margin: 0 auto 10px;
+        width: 230px;
+        height: 230px;
+        margin: 0 auto 8px;
         background: #FFFFFF;
         border: 3px solid #9B5DE5;
         border-radius: 20px;
@@ -415,17 +547,18 @@
           linear-gradient(to bottom, transparent 49.5%, #EFE4FF 49.5%, #EFE4FF 50.5%, transparent 50.5%);
       }
       .wpad-status {
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         font-weight: 800;
         color: #463269;
         min-height: 24px;
         margin: 0 0 10px;
+        line-height: 1.35;
       }
       .wpad-actions {
         display: grid;
         grid-template-columns: 1fr 1fr 1fr;
         gap: 6px;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
       }
       .wpad-act-btn {
         border: 1.5px solid #DFCEF7;
@@ -465,7 +598,7 @@
     const btn = $id('btn-open-writing-hub');
     if (!btn) return;
     const { words } = getLearnedTraceableWords();
-    const doneCount = words.filter((w) => writingState.mastered[w.id]).length;
+    const doneCount = words.filter((w) => isWordMastered(w.id)).length;
     btn.textContent = wt().hubBtn(doneCount, words.length);
   }
 
@@ -497,9 +630,15 @@
     `;
     document.body.appendChild(modal);
 
-    $id('btn-close-whub').addEventListener('click', () => $id('modal-writing-hub').classList.add('hidden'));$id('wf-all').addEventListener('click', () => { activeFilter = 'all'; renderWritingHub(); });
-    $id('wf-todo').addEventListener('click', () => { activeFilter = 'todo'; renderWritingHub(); });$id('wf-done').addEventListener('click', () => { activeFilter = 'done'; renderWritingHub(); });
-    $id('wf-stage-select').addEventListener('change', (e) => { activeStageFilter = e.target.value; renderWritingHub(); });$id('btn-w-challenge').addEventListener('click', startWritingChallenge);
+    $id('btn-close-whub').addEventListener('click', () => $id('modal-writing-hub').classList.add('hidden'));
+    $id('wf-all').addEventListener('click', () => { activeFilter = 'all'; renderWritingHub(); });
+    $id('wf-todo').addEventListener('click', () => { activeFilter = 'todo'; renderWritingHub(); });
+    $id('wf-done').addEventListener('click', () => { activeFilter = 'done'; renderWritingHub(); });
+    $id('wf-stage-select').addEventListener('change', (e) => {
+      activeStageFilter = e.target.value;
+      renderWritingHub();
+    });
+    $id('btn-w-challenge').addEventListener('click', startWritingChallenge);
   }
 
   function openWritingHubModal() {
@@ -511,12 +650,13 @@
 
   function renderWritingHub() {
     const { words, isStarter } = getLearnedTraceableWords();
-    const doneCount = words.filter((w) => writingState.mastered[w.id]).length;
+    const doneCount = words.filter((w) => isWordMastered(w.id)).length;
     const pct = words.length ? Math.round((doneCount / words.length) * 100) : 0;
 
-    $id('whub-title').innerHTML = `${wt().modalTitle}<span class="w-version-pill">v1.4</span>`;
+    $id('whub-title').innerHTML = `${wt().modalTitle}<span class="w-version-pill">v1.4.1</span>`;
     $id('whub-progress-fill').style.width = `${pct}%`;
-    $id('whub-progress-text').textContent = wt().progressLabel(doneCount, words.length);$id('btn-w-challenge').textContent = wt().challengeBtn;
+    $id('whub-progress-text').textContent = wt().progressLabel(doneCount, words.length);
+    $id('btn-w-challenge').textContent = wt().challengeBtn;
 
     const starterEl = $id('whub-starter-hint');
     starterEl.textContent = wt().starterHint;
@@ -526,9 +666,9 @@
     $id('wf-todo').textContent = wt().filterTodo;
     $id('wf-done').textContent = wt().filterDone;
     $id('wf-all').classList.toggle('active', activeFilter === 'all');
-    $id('wf-todo').classList.toggle('active', activeFilter === 'todo');$id('wf-done').classList.toggle('active', activeFilter === 'done');
+    $id('wf-todo').classList.toggle('active', activeFilter === 'todo');
+    $id('wf-done').classList.toggle('active', activeFilter === 'done');
 
-    // Cập nhật bộ lọc theo Màn
     const stagesPresent = [...new Set(words.map((w) => w._stageOrder))].sort((a, b) => a - b);
     const select = $id('wf-stage-select');
     const prevVal = activeStageFilter;
@@ -543,7 +683,7 @@
     activeStageFilter = select.value;
 
     const filtered = words.filter((w) => {
-      const isDone = !!writingState.mastered[w.id];
+      const isDone = isWordMastered(w.id);
       if (activeFilter === 'todo' && isDone) return false;
       if (activeFilter === 'done' && !isDone) return false;
       if (activeStageFilter !== 'all' && String(w._stageOrder) !== activeStageFilter) return false;
@@ -559,24 +699,25 @@
     }
 
     const lang = getLang();
-    filtered.forEach((w) => {
-      const isDone = !!writingState.mastered[w.id];
+    filtered.forEach((w, idx) => {
+      const repsDone = getWordRepsDone(w.id);
+      const isDone = repsDone >= REPS_PER_WORD;
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'w-word-card' + (isDone ? ' mastered' : '');
       card.innerHTML = `
         <span class="w-card-stage">${wt().stagePrefix} ${w._stageOrder}</span>
-        ${isDone ? '<span class="w-card-check">✅</span>' : ''}
+        <span class="w-card-rep-badge">${isDone ? '✅ 6/6' : `${repsDone}/6`}</span>
         <div class="w-card-hanzi">${esc(w.hanzi)}</div>
         <div class="w-card-pinyin">${esc(w.pinyin || '')}</div>
         <div class="w-card-meaning">${esc(w.icon || '')} ${esc((w.meaning && (w.meaning[lang] || w.meaning.vi)) || '')}</div>
       `;
-      card.addEventListener('click', () => startSingleWriting(w));
+      card.addEventListener('click', () => startWordListPractice(filtered, idx));
       grid.appendChild(card);
     });
   }
 
-  // ===== KHUNG TẬP TÔ CHỮ HÁN (HỖ TRỢ TỰ CHUYỂN CHỮ & THỬ THÁCH 5 TỪ) =====
+  // ===== KHUNG TẬP TÔ 6 LẦN + NÚT ◀️ / ▶️ =====
   function ensureWritingPadModal() {
     if ($id('modal-writing-pad')) return;
     const modal = document.createElement('div');
@@ -588,21 +729,38 @@
           <h2 id="wpad-title"></h2>
           <button id="btn-close-wpad" class="close-btn" type="button">✕</button>
         </div>
+
         <div id="wpad-active-area">
+          <div class="wpad-nav-bar">
+            <button id="btn-wpad-prev-word" class="wpad-nav-btn" type="button"></button>
+            <span id="wpad-nav-pos" class="wpad-nav-pos"></span>
+            <button id="btn-wpad-next-word" class="wpad-nav-btn" type="button"></button>
+          </div>
+
           <div class="wpad-word-info">
             <div id="wpad-hanzi-full" class="wpad-hanzi-full"></div>
             <div id="wpad-meaning-line" class="wpad-meaning-line"></div>
           </div>
+
+          <div class="wpad-rep-header">
+            <span id="wpad-rep-text"></span>
+            <span id="wpad-rep-mode" class="wpad-rep-mode"></span>
+          </div>
+          <div id="wpad-rep-grid" class="wpad-rep-grid"></div>
+
           <div id="wpad-char-tabs" class="wpad-tabs"></div>
           <div id="wpad-writer-box" class="wpad-canvas-wrap"></div>
           <p id="wpad-status" class="wpad-status"></p>
+
           <div class="wpad-actions">
             <button id="btn-wpad-listen" class="wpad-act-btn" type="button"></button>
             <button id="btn-wpad-demo" class="wpad-act-btn" type="button"></button>
             <button id="btn-wpad-reset" class="wpad-act-btn" type="button"></button>
           </div>
-          <button id="btn-wpad-next" class="primary-btn full-btn hidden" type="button"></button>
+
+          <button id="btn-wpad-cta" class="primary-btn full-btn hidden" type="button"></button>
         </div>
+
         <div id="wpad-win-area" class="wpad-win-box hidden">
           <div class="wpad-win-emoji">🏆</div>
           <h3 id="wpad-win-title"></h3>
@@ -616,55 +774,85 @@
     `;
     document.body.appendChild(modal);
 
-    $id('btn-close-wpad').addEventListener('click', () => $id('modal-writing-pad').classList.add('hidden'));$id('btn-wpad-done').addEventListener('click', () => $id('modal-writing-pad').classList.add('hidden'));$id('btn-wpad-again').addEventListener('click', startWritingChallenge);
+    $id('btn-close-wpad').addEventListener('click', () => {
+      clearPendingTimer();
+      $id('modal-writing-pad').classList.add('hidden');
+    });
+    $id('btn-wpad-done').addEventListener('click', () => {
+      clearPendingTimer();
+      $id('modal-writing-pad').classList.add('hidden');
+    });
+    $id('btn-wpad-again').addEventListener('click', startWritingChallenge);
+
+    $id('btn-wpad-prev-word').addEventListener('click', () => navigateWordBy(-1));
+    $id('btn-wpad-next-word').addEventListener('click', () => navigateWordBy(1));
 
     $id('btn-wpad-listen').addEventListener('click', () => {
       if (wQueue[wWordIdx]) speakSafe(wQueue[wWordIdx]);
     });
-    $id('btn-wpad-demo').addEventListener('click', () => { if (!wWriter) return; wWriter.animateCharacter({ onComplete: () => beginStrokeQuiz() }); });$id('btn-wpad-reset').addEventListener('click', () => mountCurrentCharacter());
+    $id('btn-wpad-demo').addEventListener('click', () => {
+      if (!wWriter) return;
+      wWriter.animateCharacter({ onComplete: () => beginStrokeQuiz() });
+    });
+    $id('btn-wpad-reset').addEventListener('click', () => {
+      clearPendingTimer();
+      mountCurrentCharacter();
+    });
 
-    $id('btn-wpad-next').addEventListener('click', () => {
-      if (wMode === 'challenge') {
-        if (wWordIdx + 1 < wQueue.length) {
-          wWordIdx += 1;
-          wCharIdx = 0;
-          wWordCompleted = false;
-          renderWritingPadWord();
-        } else {
-          finishWritingChallenge();
-        }
-      } else {
-        $id('modal-writing-pad').classList.add('hidden');
+    $id('btn-wpad-cta').addEventListener('click', () => {
+      clearPendingTimer();
+      if (wMode === 'challenge' && wChallengeDoneIds.size >= wQueue.length) {
+        finishWritingChallenge();
+      } else if (wWordIdx + 1 < wQueue.length) {
+        navigateWordBy(1);
       }
     });
   }
 
-  function startSingleWriting(word) {
+  function pickInitialRepForWord(word) {
+    const done = getWordRepsDone(word.id);
+    return done < REPS_PER_WORD ? done : 0;
+  }
+
+  function startWordListPractice(wordsList, startIdx) {
     ensureWritingPadModal();
-    wMode = 'single';
-    wQueue = [word];
-    wWordIdx = 0;
+    clearPendingTimer();
+    wMode = 'list';
+    wQueue = [...wordsList];
+    wWordIdx = Math.max(0, Math.min(startIdx, wQueue.length - 1));
+    wRepIdx = pickInitialRepForWord(wQueue[wWordIdx]);
     wCharIdx = 0;
-    wWordCompleted = false;
     $id('modal-writing-pad').classList.remove('hidden');
     renderWritingPadWord();
   }
 
   function startWritingChallenge() {
     ensureWritingPadModal();
+    clearPendingTimer();
     const { words } = getLearnedTraceableWords();
     if (!words.length) return;
 
-    const todo = shuffleArr(words.filter((w) => !writingState.mastered[w.id]));
-    const done = shuffleArr(words.filter((w) => writingState.mastered[w.id]));
+    const todo = shuffleArr(words.filter((w) => !isWordMastered(w.id)));
+    const done = shuffleArr(words.filter((w) => isWordMastered(w.id)));
     const picked = todo.concat(done).slice(0, Math.min(5, words.length));
 
     wMode = 'challenge';
     wQueue = picked;
     wWordIdx = 0;
+    wChallengeDoneIds = new Set();
+    wRepIdx = pickInitialRepForWord(wQueue[0]);
     wCharIdx = 0;
-    wWordCompleted = false;
     $id('modal-writing-pad').classList.remove('hidden');
+    renderWritingPadWord();
+  }
+
+  function navigateWordBy(delta) {
+    const nextIdx = wWordIdx + delta;
+    if (nextIdx < 0 || nextIdx >= wQueue.length) return;
+    clearPendingTimer();
+    wWordIdx = nextIdx;
+    wRepIdx = pickInitialRepForWord(wQueue[wWordIdx]);
+    wCharIdx = 0;
     renderWritingPadWord();
   }
 
@@ -673,9 +861,20 @@
     if (!word) return;
 
     $id('wpad-active-area').classList.remove('hidden');
-    $id('wpad-win-area').classList.add('hidden');$id('wpad-title').textContent = wMode === 'challenge'
+    $id('wpad-win-area').classList.add('hidden');
+
+    $id('wpad-title').textContent = wMode === 'challenge'
       ? wt().challengeTitle(wWordIdx + 1, wQueue.length)
       : wt().practiceTitle;
+
+    // Cập nhật nút ◀️ / ▶️
+    const prevBtn = $id('btn-wpad-prev-word');
+    const nextBtn = $id('btn-wpad-next-word');
+    prevBtn.textContent = wt().prevWordBtn;
+    nextBtn.textContent = wt().nextWordBtn;
+    prevBtn.disabled = wWordIdx <= 0;
+    nextBtn.disabled = wWordIdx >= wQueue.length - 1;
+    $id('wpad-nav-pos').textContent = wt().wordPos(wWordIdx + 1, wQueue.length);
 
     const lang = getLang();
     const meaningStr = (word.meaning && (word.meaning[lang] || word.meaning.vi)) || '';
@@ -685,11 +884,47 @@
     $id('btn-wpad-listen').textContent = wt().listenBtn;
     $id('btn-wpad-demo').textContent = wt().demoBtn;
     $id('btn-wpad-reset').textContent = wt().resetBtn;
-    $id('btn-wpad-next').classList.add('hidden');
+    updateBottomCtaButton();
 
     speakSafe(word);
+    renderRepSlots();
     renderCharTabs();
     mountCurrentCharacter();
+  }
+
+  function renderRepSlots() {
+    const word = wQueue[wWordIdx];
+    if (!word) return;
+    const repsDone = getWordRepsDone(word.id);
+
+    $id('wpad-rep-text').textContent = wt().repProgress(wRepIdx + 1, REPS_PER_WORD, repsDone);
+
+    const isMemoryRound = wRepIdx >= 4;
+    const modeEl = $id('wpad-rep-mode');
+    modeEl.textContent = isMemoryRound ? wt().repModeMemory : wt().repModeTrace;
+    modeEl.classList.toggle('memory', isMemoryRound);
+
+    const grid = $id('wpad-rep-grid');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < REPS_PER_WORD; i++) {
+      const slot = document.createElement('button');
+      slot.type = 'button';
+      slot.className = 'wpad-rep-slot';
+      const isSlotDone = i < repsDone;
+      if (isSlotDone) slot.classList.add('done');
+      if (i === wRepIdx) slot.classList.add('active');
+      slot.textContent = isSlotDone ? '✅' : String(i + 1);
+      slot.addEventListener('click', () => {
+        clearPendingTimer();
+        wRepIdx = i;
+        wCharIdx = 0;
+        renderRepSlots();
+        renderCharTabs();
+        mountCurrentCharacter();
+      });
+      grid.appendChild(slot);
+    }
   }
 
   function renderCharTabs() {
@@ -709,9 +944,10 @@
       btn.type = 'button';
       btn.className = 'wpad-tab-btn';
       if (idx === wCharIdx) btn.classList.add('active');
-      if (idx < wCharIdx || wWordCompleted) btn.classList.add('done');
+      if (idx < wCharIdx) btn.classList.add('done');
       btn.textContent = ch;
       btn.addEventListener('click', () => {
+        clearPendingTimer();
         wCharIdx = idx;
         renderCharTabs();
         mountCurrentCharacter();
@@ -720,8 +956,29 @@
     });
   }
 
+  function updateBottomCtaButton() {
+    const cta = $id('btn-wpad-cta');
+    const word = wQueue[wWordIdx];
+    if (!cta || !word) return;
+
+    if (wMode === 'challenge' && wChallengeDoneIds.size >= wQueue.length) {
+      cta.textContent = wt().finishChallengeBtn;
+      cta.classList.remove('hidden');
+      return;
+    }
+
+    if (isWordMastered(word.id) && wWordIdx + 1 < wQueue.length) {
+      cta.textContent = wt().nextChallengeBtn;
+      cta.classList.remove('hidden');
+      return;
+    }
+
+    cta.classList.add('hidden');
+  }
+
   function mountCurrentCharacter() {
     const word = wQueue[wWordIdx];
+    if (!word) return;
     const chars = extractHanziChars(word.hanzi);
     const ch = chars[wCharIdx] || chars[0];
     const target = $id('wpad-writer-box');
@@ -732,17 +989,18 @@
       return;
     }
 
-    $id('wpad-status').textContent = wt().hintStroke;
+    const isMemoryRound = wRepIdx >= 4;
+    $id('wpad-status').textContent = isMemoryRound ? wt().hintStrokeMemory : wt().hintStroke;
     $id('wpad-status').style.color = '#463269';
 
     wWriter = HanziWriter.create('wpad-writer-box', ch, {
-      width: 240,
-      height: 240,
+      width: 230,
+      height: 230,
       padding: 14,
       showOutline: true,
       showCharacter: false,
       strokeColor: '#1E1038',
-      outlineColor: '#D6C7F7',
+      outlineColor: isMemoryRound ? '#EFE9FA' : '#D6C7F7',
       drawingColor: '#FF2E93',
       drawingWidth: 22,
       showHintAfterMisses: 2,
@@ -761,45 +1019,70 @@
     wWriter.quiz({
       onComplete: () => {
         const word = wQueue[wWordIdx];
+        if (!word) return;
         const chars = extractHanziChars(word.hanzi);
         if (typeof playSfx === 'function') playSfx('correct');
 
+        // Nếu từ có nhiều chữ Hán, tự chuyển sang chữ tiếp theo trong cùng 1 lần viết
         if (wCharIdx + 1 < chars.length) {
           $id('wpad-status').textContent = wt().charDoneNext;
           $id('wpad-status').style.color = '#00A859';
-          setTimeout(() => {
+          clearPendingTimer();
+          wAutoTimer = setTimeout(() => {
             wCharIdx += 1;
             renderCharTabs();
             mountCurrentCharacter();
-          }, 700);
-        } else {
-          wWordCompleted = true;
+          }, 600);
+          return;
+        }
+
+        // Hoàn thành xong 1 lần viết trọn vẹn từ
+        const prevReps = getWordRepsDone(word.id);
+        const newReps = Math.min(REPS_PER_WORD, Math.max(prevReps, wRepIdx + 1));
+        writingState.reps[word.id] = newReps;
+
+        if (newReps >= REPS_PER_WORD) {
           writingState.mastered[word.id] = Date.now();
-          saveWritingState();
-          renderCharTabs();
-          if ($id('modal-writing-hub') && !$id('modal-writing-hub').classList.contains('hidden')) {
-            renderWritingHub();
-          }
-
-          speakSafe(word);
-          $id('wpad-status').textContent = wt().wordDone;
-          $id('wpad-status').style.color = '#00A859';
-
           if (wMode === 'challenge') {
-            const nextBtn = $id('btn-wpad-next');
-            nextBtn.textContent = (wWordIdx + 1 < wQueue.length)
-              ? wt().nextWordBtn
-              : wt().finishChallengeBtn;
-            nextBtn.classList.remove('hidden');
+            wChallengeDoneIds.add(word.id);
           }
         }
+        saveWritingState();
+        renderRepSlots();
+        if ($id('modal-writing-hub') && !$id('modal-writing-hub').classList.contains('hidden')) {
+          renderWritingHub();
+        }
+
+        speakSafe(word);
+
+        // Chưa hết 6 lần -> tự chuyển sang lần tiếp theo
+        if (wRepIdx + 1 < REPS_PER_WORD) {
+          $id('wpad-status').textContent = wt().repDoneNext(wRepIdx + 1, REPS_PER_WORD);
+          $id('wpad-status').style.color = '#00A859';
+          clearPendingTimer();
+          wAutoTimer = setTimeout(() => {
+            wRepIdx += 1;
+            wCharIdx = 0;
+            renderRepSlots();
+            renderCharTabs();
+            mountCurrentCharacter();
+          }, 750);
+          return;
+        }
+
+        // Đã hoàn thành lần 6/6
+        $id('wpad-status').textContent = wt().wordDoneAll;
+        $id('wpad-status').style.color = '#00A859';
+        updateBottomCtaButton();
       }
     });
   }
 
   function finishWritingChallenge() {
+    clearPendingTimer();
     $id('wpad-active-area').classList.add('hidden');
-    $id('wpad-win-area').classList.remove('hidden');$id('wpad-win-title').textContent = wt().winTitle;
+    $id('wpad-win-area').classList.remove('hidden');
+    $id('wpad-win-title').textContent = wt().winTitle;
     $id('wpad-win-sub').textContent = wt().winSub;
     $id('btn-wpad-again').textContent = wt().winAgain;
     $id('btn-wpad-done').textContent = wt().winClose;
@@ -809,7 +1092,7 @@
       if (typeof pushStudyLog === 'function') {
         pushStudyLog({
           timestamp: Date.now(),
-          type: 'memory', // tái sử dụng style game log sẵn có
+          type: 'memory',
           moves: 5
         });
       }
@@ -832,7 +1115,6 @@
       }
     }, 180);
 
-    // Cập nhật số đếm mỗi khi bé học thêm từ mới hoặc đổi ngôn ngữ
     setInterval(updateWritingHubButton, 3500);
 
     const langBtn = $id('btn-lang');
@@ -842,6 +1124,9 @@
           updateWritingHubButton();
           if ($id('modal-writing-hub') && !$id('modal-writing-hub').classList.contains('hidden')) {
             renderWritingHub();
+          }
+          if ($id('modal-writing-pad') && !$id('modal-writing-pad').classList.contains('hidden')) {
+            renderWritingPadWord();
           }
         }, 30);
       });
