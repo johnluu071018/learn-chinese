@@ -16,6 +16,7 @@
     'hsk1_kids_daily_quests_v1',
     'hsk1_kids_parent_pro_v1',
     'hsk1_kids_podcast_v1'
+    'hsk_level_gate_v1'
   ];
 
   const CS_TEXT = {
