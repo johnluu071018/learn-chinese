@@ -1,4 +1,4 @@
-// ===== LEARN CHINESE HSK 1 - UPDATE 1.3 (FIREBASE LEADERBOARD & PROFILE AVATAR) =====
+// ===== LEARN CHINESE HSK 1 - UPDATE 2.1 (WEEKLY LEADERBOARD + CHEERS + PROFILE AVATAR) =====
 (function () {
   const FIREBASE_DB_URL = 'https://learn-chinese-12950-default-rtdb.asia-southeast1.firebasedatabase.app';
   const PROFILE_KEY = 'hsk1_kids_profile_v1';
@@ -11,7 +11,10 @@
       rankBtnWithPos: (pos) => `🏆 Hạng #${pos}`,
       editProfileBtn: '✏️ Đổi tên / Ảnh',
       lbTitle: '🏆 Bảng Xếp Hạng Lớp',
-      lbSubtitle: 'Cùng thi đua học tiếng Trung với các bạn mỗi ngày nhé!',
+      lbSubtitle: 'Cùng thi đua học tiếng Trung & bấm 👏 cổ vũ các bạn mỗi ngày nhé!',
+      lbTabAll: '🏆 Tất Cả',
+      lbTabWeekly: '🔥 Top Tuần Này',
+      lbWeeklyHint: (wk) => `📅 Tuần ${wk} — Tự làm mới sáng Thứ 2 để ai cũng có cơ hội lên Top 1!`,
       lbRefresh: '🔄 Cập nhật',
       lbLoading: '⏳ Đang tải bảng xếp hạng...',
       lbEmpty: 'Chưa có bạn nào trên bảng xếp hạng. Hãy đặt tên để đứng Top 1 đầu tiên nhé!',
@@ -21,6 +24,9 @@
       lbWordsStat: (n) => `${n} từ`,
       lbNotJoined: 'Bé chưa tham gia BXH. Đặt tên & chọn Avatar để lên bảng nhé!',
       lbJoinNow: '🚀 Tham gia BXH ngay',
+      cheerBtn: (n) => (n > 0 ? `👏 ${n}` : '👏 Cổ vũ'),
+      cheeredBtn: (n) => `👏 Đã cổ vũ (${n})`,
+      myCheersBadge: (n) => `👏 ${n} cổ vũ`,
       profileTitle: '👤 Hồ Sơ Của Bé',
       profileSub: 'Tên và Avatar này sẽ hiện trên Bảng Xếp Hạng cùng các bạn trong lớp.',
       nameLabel: 'Tên hoặc biệt danh của bé:',
@@ -33,7 +39,6 @@
       saveProfileBtn: '💾 Lưu & Lên Bảng Xếp Hạng',
       laterBtn: 'Để sau',
       savingText: '⏳ Đang lưu...',
-      savedSuccess: '🎉 Đã cập nhật hồ sơ lên Bảng Xếp Hạng!',
       justNow: 'Vừa xong',
       minsAgo: (m) => `${m} phút trước`,
       hoursAgo: (h) => `${h} giờ trước`,
@@ -47,7 +52,10 @@
       rankBtnWithPos: (pos) => `🏆 Rank #${pos}`,
       editProfileBtn: '✏️ Edit Profile',
       lbTitle: '🏆 Class Leaderboard',
-      lbSubtitle: 'Learn Chinese together and climb the ranks with classmates!',
+      lbSubtitle: 'Climb the ranks and tap 👏 to cheer your classmates every day!',
+      lbTabAll: '🏆 All Time',
+      lbTabWeekly: '🔥 This Week',
+      lbWeeklyHint: (wk) => `📅 Week ${wk} — Resets every Monday morning for a fresh race!`,
       lbRefresh: '🔄 Refresh',
       lbLoading: '⏳ Loading leaderboard...',
       lbEmpty: 'No students on the leaderboard yet. Set your name to claim #1!',
@@ -57,6 +65,9 @@
       lbWordsStat: (n) => `${n} words`,
       lbNotJoined: 'You are not on the leaderboard yet. Set a name & avatar to join!',
       lbJoinNow: '🚀 Join Leaderboard',
+      cheerBtn: (n) => (n > 0 ? `👏 ${n}` : '👏 Cheer'),
+      cheeredBtn: (n) => `👏 Cheered (${n})`,
+      myCheersBadge: (n) => `👏 ${n} cheers`,
       profileTitle: '👤 Student Profile',
       profileSub: 'Your name and avatar will be visible to classmates on the Leaderboard.',
       nameLabel: 'Nickname / Name:',
@@ -69,7 +80,6 @@
       saveProfileBtn: '💾 Save & Join Ranking',
       laterBtn: 'Later',
       savingText: '⏳ Saving...',
-      savedSuccess: '🎉 Profile synced to Leaderboard!',
       justNow: 'Just now',
       minsAgo: (m) => `${m}m ago`,
       hoursAgo: (h) => `${h}h ago`,
@@ -80,6 +90,7 @@
 
   let profile = loadProfile();
   let cachedBoard = [];
+  let activeBoardTab = 'all'; // 'all' | 'weekly'
   let myCurrentRank = null;
   let lastSyncSignature = '';
   let draftAvatarType = 'stage';
@@ -108,6 +119,44 @@
     return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
   }
 
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getCurrentWeekKey() {
+    const d = new Date();
+    const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const dayNum = (date.getDay() + 6) % 7;
+    date.setDate(date.getDate() - dayNum + 3);
+    const firstThu = new Date(date.getFullYear(), 0, 4);
+    const firstDayNum = (firstThu.getDay() + 6) % 7;
+    firstThu.setDate(firstThu.getDate() - firstDayNum + 3);
+    const weekNo = 1 + Math.round((date - firstThu) / 604800000);
+    return `${date.getFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  }
+
+  function getMondayStartTs() {
+    const now = new Date();
+    const dayNum = (now.getDay() + 6) % 7;
+    const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayNum, 0, 0, 0, 0);
+    return mon.getTime();
+  }
+
+  function estimateThisWeekStarsFromLogs(st, maxCap) {
+    if (!st || !Array.isArray(st.studyLogs)) return 0;
+    const monTs = getMondayStartTs();
+    let total = 0;
+    st.studyLogs.forEach((log) => {
+      if (!log || (Number(log.timestamp) || 0) < monTs) return;
+      if (log.type === 'quiz' && log.passed) total += 3;
+      else if (log.type === 'warmup') total += 1;
+      else if (log.type === 'boss') total += 3;
+      else if (log.type === 'memory') total += 2;
+    });
+    return Math.min(maxCap, total);
+  }
+
   function getStageImgSafe(order) {
     if (typeof STAGE_IMAGES !== 'undefined' && STAGE_IMAGES[order]) {
       return STAGE_IMAGES[order];
@@ -123,6 +172,7 @@
   }
 
   function loadProfile() {
+    const curWeek = getCurrentWeekKey();
     try {
       const raw = localStorage.getItem(PROFILE_KEY);
       if (raw) {
@@ -136,6 +186,8 @@
             avatarData: parsed.avatarData || '',
             lifetimeStars: typeof parsed.lifetimeStars === 'number' ? parsed.lifetimeStars : null,
             lastObservedStars: typeof parsed.lastObservedStars === 'number' ? parsed.lastObservedStars : null,
+            weekKey: typeof parsed.weekKey === 'string' ? parsed.weekKey : null,
+            weeklyStars: typeof parsed.weeklyStars === 'number' ? parsed.weeklyStars : null,
             dismissedWelcome: !!parsed.dismissedWelcome
           };
         }
@@ -149,6 +201,8 @@
       avatarData: '',
       lifetimeStars: null,
       lastObservedStars: null,
+      weekKey: curWeek,
+      weeklyStars: 0,
       dismissedWelcome: false
     };
   }
@@ -169,6 +223,7 @@
     const currentStars = Number(st.totalStars) || 0;
     const unlockedArr = getUnlockedStagesSafe();
     const progressObj = st.islandsProgress || {};
+    const curWeek = getCurrentWeekKey();
 
     let completedStages = 0;
     const learnedSet = new Set();
@@ -183,26 +238,46 @@
       ? islandsData.length
       : 15;
 
-    // Tính tổng sao tích lũy (không giảm khi đổi quà trong Shop)
+    let dirty = false;
+
+    // 1. Khởi tạo hoặc cập nhật tổng sao tích lũy
     if (profile.lifetimeStars === null || profile.lastObservedStars === null) {
       const spentStars = Array.isArray(st.vouchers)
         ? st.vouchers.reduce((sum, v) => sum + (Number(v.cost) || 0), 0)
         : 0;
       profile.lifetimeStars = currentStars + spentStars;
       profile.lastObservedStars = currentStars;
-      saveProfileLocal();
-    } else if (currentStars > profile.lastObservedStars) {
-      profile.lifetimeStars += (currentStars - profile.lastObservedStars);
+      dirty = true;
+    }
+
+    // 2. Khởi tạo hoặc làm mới sao theo tuần (sáng Thứ 2)
+    if (!profile.weekKey || profile.weeklyStars === null) {
+      profile.weekKey = curWeek;
+      profile.weeklyStars = estimateThisWeekStarsFromLogs(st, profile.lifetimeStars || currentStars);
+      dirty = true;
+    } else if (profile.weekKey !== curWeek) {
+      profile.weekKey = curWeek;
+      profile.weeklyStars = 0;
+      dirty = true;
+    }
+
+    // 3. Cộng sao mới kiếm được vào cả Tổng và Tuần này
+    if (currentStars > profile.lastObservedStars) {
+      const delta = currentStars - profile.lastObservedStars;
+      profile.lifetimeStars += delta;
+      profile.weeklyStars = (profile.weeklyStars || 0) + delta;
       profile.lastObservedStars = currentStars;
-      saveProfileLocal();
+      dirty = true;
     } else if (currentStars < profile.lastObservedStars) {
-      // Nếu bố mẹ bấm Đặt lại toàn bộ tiến độ thì reset lại tổng sao tích lũy
       if (currentStars === 0 && unlockedArr.length === 1 && learnedSet.size === 0 && completedStages === 0) {
         profile.lifetimeStars = 0;
+        profile.weeklyStars = 0;
       }
       profile.lastObservedStars = currentStars;
-      saveProfileLocal();
+      dirty = true;
     }
+
+    if (dirty) saveProfileLocal();
 
     const streak = (typeof getVisibleStreakCount === 'function')
       ? getVisibleStreakCount()
@@ -210,6 +285,8 @@
 
     return {
       stars: Math.max(profile.lifetimeStars || 0, currentStars),
+      weeklyStars: Math.max(0, Number(profile.weeklyStars) || 0),
+      weekKey: curWeek,
       completedStages,
       unlockedStages: unlockedArr.length,
       totalStages,
@@ -218,7 +295,7 @@
     };
   }
 
-  // ===== ĐỒNG BỘ FIREBASE (REST API SIÊU NHẸ) =====
+  // ===== ĐỒNG BỘ FIREBASE (DÙNG PATCH ĐỂ GIỮ NGUYÊN LƯỢT CỔ VŨ TỪ CÁC BẠN) =====
   async function syncProfileToFirebase(force = false) {
     if (!profile.name || !profile.name.trim()) return false;
 
@@ -229,6 +306,8 @@
       avatarStage: profile.avatarStage,
       avatarData: profile.avatarType === 'custom' ? profile.avatarData : '',
       stars: stats.stars,
+      weeklyStars: stats.weeklyStars,
+      weekKey: stats.weekKey,
       completedStages: stats.completedStages,
       unlockedStages: stats.unlockedStages,
       learnedWords: stats.learnedWords,
@@ -242,6 +321,8 @@
       as: payload.avatarStage,
       ad: payload.avatarData.length,
       s: payload.stars,
+      ws: payload.weeklyStars,
+      wk: payload.weekKey,
       cs: payload.completedStages,
       us: payload.unlockedStages,
       lw: payload.learnedWords,
@@ -252,7 +333,7 @@
 
     try {
       const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(profile.id)}.json`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
@@ -262,6 +343,34 @@
     } catch (e) {
       return false;
     }
+  }
+
+  function getSortedBoard(rawList, mode) {
+    const curWeek = getCurrentWeekKey();
+    const copy = [...rawList];
+
+    if (mode === 'weekly') {
+      copy.sort((a, b) => {
+        const aw = a.weekKey === curWeek ? (Number(a.weeklyStars) || 0) : 0;
+        const bw = b.weekKey === curWeek ? (Number(b.weeklyStars) || 0) : 0;
+        if (bw !== aw) return bw - aw;
+        const sDiff = (Number(b.stars) || 0) - (Number(a.stars) || 0);
+        if (sDiff !== 0) return sDiff;
+        return (Number(b.completedStages) || 0) - (Number(a.completedStages) || 0);
+      });
+      return copy;
+    }
+
+    copy.sort((a, b) => {
+      const sDiff = (Number(b.stars) || 0) - (Number(a.stars) || 0);
+      if (sDiff !== 0) return sDiff;
+      const cDiff = (Number(b.completedStages) || 0) - (Number(a.completedStages) || 0);
+      if (cDiff !== 0) return cDiff;
+      const wDiff = (Number(b.learnedWords) || 0) - (Number(a.learnedWords) || 0);
+      if (wDiff !== 0) return wDiff;
+      return (Number(b.streak) || 0) - (Number(a.streak) || 0);
+    });
+    return copy;
   }
 
   async function fetchLeaderboardData() {
@@ -280,21 +389,52 @@
       .map((id) => ({ id, ...data[id] }))
       .filter((item) => item && typeof item.name === 'string' && item.name.trim().length > 0);
 
-    list.sort((a, b) => {
-      const sDiff = (Number(b.stars) || 0) - (Number(a.stars) || 0);
-      if (sDiff !== 0) return sDiff;
-      const cDiff = (Number(b.completedStages) || 0) - (Number(a.completedStages) || 0);
-      if (cDiff !== 0) return cDiff;
-      const wDiff = (Number(b.learnedWords) || 0) - (Number(a.learnedWords) || 0);
-      if (wDiff !== 0) return wDiff;
-      return (Number(b.streak) || 0) - (Number(a.streak) || 0);
-    });
-
     cachedBoard = list;
-    const myIdx = list.findIndex((item) => item.id === profile.id);
+
+    const allSorted = getSortedBoard(list, 'all');
+    const myIdx = allSorted.findIndex((item) => item.id === profile.id);
     myCurrentRank = myIdx !== -1 ? myIdx + 1 : null;
     updateProfileBannerUI();
     return list;
+  }
+
+  // ===== CỔ VŨ BẠN CÙNG LỚP (1 LƯỢT / BẠN / NGÀY) =====
+  function getCheerKeyForToday() {
+    const safeId = String(profile.id || 'guest').replace(/[^a-zA-Z0-9_-]/g, '');
+    return `${safeId}_${getTodayKey()}`;
+  }
+
+  function getTotalCheers(item) {
+    if (!item || !item.cheerBy || typeof item.cheerBy !== 'object') return 0;
+    return Object.keys(item.cheerBy).length;
+  }
+
+  function hasCheeredToday(item) {
+    if (!item || !item.cheerBy || typeof item.cheerBy !== 'object') return false;
+    return !!item.cheerBy[getCheerKeyForToday()];
+  }
+
+  async function sendCheerToPlayer(item) {
+    if (!item || !item.id || item.id === profile.id) return;
+    if (hasCheeredToday(item)) return;
+
+    const cheerKey = getCheerKeyForToday();
+    if (!item.cheerBy || typeof item.cheerBy !== 'object') item.cheerBy = {};
+    item.cheerBy[cheerKey] = true;
+
+    if (typeof playSfx === 'function') playSfx('correct');
+    renderLeaderboardRows(cachedBoard);
+
+    try {
+      await fetch(
+        `${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(item.id)}/cheerBy/${encodeURIComponent(cheerKey)}.json`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: 'true'
+        }
+      );
+    } catch (e) {}
   }
 
   function formatRelativeTime(ts) {
@@ -332,8 +472,7 @@
           ctx.fillRect(0, 0, size, size);
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          resolve(dataUrl);
+          resolve(canvas.toDataURL('image/jpeg', 0.72));
         };
         img.src = reader.result;
       };
@@ -343,7 +482,8 @@
 
   // ===== CHÈN CSS =====
   function injectLeaderboardStyles() {
-    if ($id('update-1-3-lb-styles')) return;
+    const old = $id('update-1-3-lb-styles');
+    if (old) old.remove();
     const style = document.createElement('style');
     style.id = 'update-1-3-lb-styles';
     style.textContent = `
@@ -436,10 +576,45 @@
         color: #5A467A;
         margin: 0 0 10px;
       }
+      .lb-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: #F4EBFF;
+        padding: 4px;
+        border-radius: 14px;
+        margin-bottom: 8px;
+      }
+      .lb-tab-btn {
+        border: none;
+        background: transparent;
+        color: #5A467A;
+        font-size: 0.84rem;
+        font-weight: 900;
+        padding: 9px 6px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .lb-tab-btn.active {
+        background: #FFFFFF;
+        color: #C4126B;
+        box-shadow: 0 2px 8px rgba(30, 16, 56, 0.12);
+      }
+      .lb-weekly-hint {
+        font-size: 0.76rem;
+        font-weight: 800;
+        color: #B45309;
+        background: #FFF7E0;
+        border: 1.5px solid #FFE299;
+        border-radius: 10px;
+        padding: 6px 10px;
+        text-align: center;
+        margin-bottom: 8px;
+      }
       .lb-toolbar {
         display: flex;
         gap: 8px;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
       }
       .lb-tool-btn {
         flex: 1;
@@ -472,7 +647,7 @@
         background: #F8F4FF;
         border: 1.5px solid #E5D6FA;
         border-radius: 16px;
-        padding: 10px 12px;
+        padding: 10px 11px;
       }
       .lb-row.rank-1 {
         background: linear-gradient(135deg, #FFF9DB, #FFF1B8);
@@ -491,17 +666,17 @@
         box-shadow: 0 4px 14px rgba(255, 46, 147, 0.22);
       }
       .lb-rank-num {
-        width: 30px;
+        width: 28px;
         text-align: center;
         font-weight: 900;
-        font-size: 1.05rem;
+        font-size: 1rem;
         color: #6B5A8E;
         flex-shrink: 0;
       }
-      .lb-rank-num.medal { font-size: 1.45rem; }
+      .lb-rank-num.medal { font-size: 1.4rem; }
       .lb-avatar {
-        width: 46px;
-        height: 46px;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         object-fit: cover;
         border: 2px solid #9B5DE5;
@@ -515,7 +690,7 @@
         align-items: center;
         gap: 6px;
         font-weight: 900;
-        font-size: 0.96rem;
+        font-size: 0.94rem;
         color: #1E1038;
       }
       .lb-name-text {
@@ -526,30 +701,63 @@
       .lb-me-tag {
         background: #FF2E93;
         color: #FFFFFF;
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         font-weight: 900;
         padding: 2px 7px;
         border-radius: 999px;
         flex-shrink: 0;
       }
       .lb-meta {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 700;
         color: #5A467A;
-        margin-top: 3px;
+        margin-top: 2px;
+      }
+      .lb-cheer-row {
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .lb-cheer-btn {
+        border: 1.5px solid #FF99C8;
+        background: #FFF0F7;
+        color: #C4126B;
+        font-size: 0.72rem;
+        font-weight: 900;
+        padding: 3px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: transform 0.12s ease;
+      }
+      .lb-cheer-btn:active { transform: scale(0.92); }
+      .lb-cheer-btn.cheered {
+        border-color: #00C853;
+        background: #E2F8EB;
+        color: #008A45;
+        cursor: default;
+      }
+      .lb-my-cheers {
+        font-size: 0.72rem;
+        font-weight: 900;
+        color: #C4126B;
+        background: #FFE6F2;
+        padding: 2px 8px;
+        border-radius: 999px;
       }
       .lb-stars-col {
         text-align: right;
         flex-shrink: 0;
       }
       .lb-stars-val {
-        font-size: 1.05rem;
+        font-size: 1.02rem;
         font-weight: 900;
         color: #D97706;
         white-space: nowrap;
       }
+      .lb-stars-val.weekly { color: #E63946; }
       .lb-time-val {
-        font-size: 0.7rem;
+        font-size: 0.68rem;
         font-weight: 700;
         color: #8474A6;
         margin-top: 2px;
@@ -743,7 +951,7 @@
     }
   }
 
-  // ===== MODAL BẢNG XẾP HẠNG LỚP =====
+  // ===== MODAL BẢNG XẾP HẠNG LỚP (TOP TUẦN + TẤT CẢ + CỔ VŨ) =====
   function ensureLeaderboardModal() {
     if ($id('modal-leaderboard')) return;
     const modal = document.createElement('div');
@@ -756,6 +964,13 @@
           <button id="btn-close-lb" class="close-btn" type="button">✕</button>
         </div>
         <p id="lb-modal-sub" class="lb-subtitle"></p>
+
+        <div class="lb-tabs">
+          <button id="lb-tab-weekly" class="lb-tab-btn" type="button"></button>
+          <button id="lb-tab-all" class="lb-tab-btn" type="button"></button>
+        </div>
+        <div id="lb-weekly-hint" class="lb-weekly-hint hidden"></div>
+
         <div class="lb-toolbar">
           <button id="btn-lb-edit-profile" class="lb-tool-btn primary" type="button"></button>
           <button id="btn-lb-refresh" class="lb-tool-btn" type="button"></button>
@@ -769,6 +984,35 @@
     $id('btn-close-lb').addEventListener('click', () => $id('modal-leaderboard').classList.add('hidden'));
     $id('btn-lb-edit-profile').addEventListener('click', () => openProfileModal(false));
     $id('btn-lb-refresh').addEventListener('click', () => loadAndRenderLeaderboard());
+
+    $id('lb-tab-weekly').addEventListener('click', () => {
+      activeBoardTab = 'weekly';
+      updateBoardTabsUI();
+      renderLeaderboardRows(cachedBoard);
+    });
+    $id('lb-tab-all').addEventListener('click', () => {
+      activeBoardTab = 'all';
+      updateBoardTabsUI();
+      renderLeaderboardRows(cachedBoard);
+    });
+  }
+
+  function updateBoardTabsUI() {
+    const tabW = $id('lb-tab-weekly');
+    const tabA = $id('lb-tab-all');
+    const hintW = $id('lb-weekly-hint');
+    if (tabW) {
+      tabW.textContent = lt().lbTabWeekly;
+      tabW.classList.toggle('active', activeBoardTab === 'weekly');
+    }
+    if (tabA) {
+      tabA.textContent = lt().lbTabAll;
+      tabA.classList.toggle('active', activeBoardTab === 'all');
+    }
+    if (hintW) {
+      hintW.textContent = lt().lbWeeklyHint(getCurrentWeekKey());
+      hintW.classList.toggle('hidden', activeBoardTab !== 'weekly');
+    }
   }
 
   function openLeaderboardModal() {
@@ -778,10 +1022,11 @@
   }
 
   async function loadAndRenderLeaderboard() {
-    $id('lb-modal-title').innerHTML = `${lt().lbTitle}<span class="lb-version-pill">v1.3</span>`;
+    $id('lb-modal-title').innerHTML = `${lt().lbTitle}<span class="lb-version-pill">v2.1</span>`;
     $id('lb-modal-sub').textContent = lt().lbSubtitle;
     $id('btn-lb-edit-profile').textContent = profile.name ? lt().editProfileBtn : lt().setupBannerBtn;
     $id('btn-lb-refresh').textContent = lt().lbRefresh;
+    updateBoardTabsUI();
 
     const joinWrap = $id('lb-join-wrap');
     if (!profile.name || !profile.name.trim()) {
@@ -810,16 +1055,18 @@
     }
   }
 
-  function renderLeaderboardRows(rows) {
+  function renderLeaderboardRows(rawRows) {
     const listEl = $id('lb-list');
     if (!listEl) return;
     listEl.innerHTML = '';
 
+    const rows = getSortedBoard(rawRows || [], activeBoardTab);
     if (!rows.length) {
       listEl.innerHTML = `<div class="lb-empty-box">${lt().lbEmpty}</div>`;
       return;
     }
 
+    const curWeek = getCurrentWeekKey();
     const totalStages = (typeof islandsData !== 'undefined' && Array.isArray(islandsData) && islandsData.length)
       ? islandsData.length
       : 15;
@@ -844,6 +1091,28 @@
       const completed = Number(item.completedStages) || 0;
       const words = Number(item.learnedWords) || 0;
       const streak = Number(item.streak) || 0;
+      const weeklyVal = item.weekKey === curWeek ? (Number(item.weeklyStars) || 0) : 0;
+      const cheerCount = getTotalCheers(item);
+      const cheered = hasCheeredToday(item);
+
+      const starDisplay = activeBoardTab === 'weekly'
+        ? `<div class="lb-stars-val weekly">🔥 +${weeklyVal} ⭐</div>`
+        : `<div class="lb-stars-val">⭐ ${Number(item.stars) || 0}</div>`;
+
+      let cheerHtml = '';
+      if (isMe) {
+        if (cheerCount > 0) {
+          cheerHtml = `<div class="lb-cheer-row"><span class="lb-my-cheers">${lt().myCheersBadge(cheerCount)}</span></div>`;
+        }
+      } else {
+        cheerHtml = `
+          <div class="lb-cheer-row">
+            <button class="lb-cheer-btn${cheered ? ' cheered' : ''}" type="button" ${cheered ? 'disabled' : ''}>
+              ${cheered ? lt().cheeredBtn(cheerCount) : lt().cheerBtn(cheerCount)}
+            </button>
+          </div>
+        `;
+      }
 
       row.innerHTML = `
         <div class="lb-rank-num${isMedal ? ' medal' : ''}">${rankHtml}</div>
@@ -856,12 +1125,18 @@
           <div class="lb-meta">
             ${lt().lbStageStat(completed, totalStages)} • ${lt().lbWordsStat(words)}${streak > 0 ? ` • 🔥${streak}` : ''}
           </div>
+          ${cheerHtml}
         </div>
         <div class="lb-stars-col">
-          <div class="lb-stars-val">⭐ ${Number(item.stars) || 0}</div>
+          ${starDisplay}
           <div class="lb-time-val">${formatRelativeTime(item.updatedAt)}</div>
         </div>
       `;
+
+      const cheerBtn = row.querySelector('.lb-cheer-btn');
+      if (cheerBtn && !cheered) {
+        cheerBtn.addEventListener('click', () => sendCheerToPlayer(item));
+      }
 
       listEl.appendChild(row);
     });
@@ -1030,7 +1305,6 @@
     saveBtn.disabled = false;
     saveBtn.textContent = lt().saveProfileBtn;
 
-    // Nếu bảng xếp hạng đang mở thì tải lại ngay để thấy mình trên bảng
     if ($id('modal-leaderboard') && !$id('modal-leaderboard').classList.contains('hidden')) {
       loadAndRenderLeaderboard();
     } else {
@@ -1038,7 +1312,7 @@
     }
   }
 
-  // ===== KHỞI TẠO & TỰ ĐỘNG ĐỒNG BỘ TIẾN ĐỘ =====
+  // ===== KHỞI TẠO & TỰ ĐỘNG ĐỒNG BỘ =====
   function scheduleWelcomePromptIfNeeded() {
     if (profile.name || profile.dismissedWelcome) return;
     const checker = setInterval(() => {
@@ -1070,7 +1344,6 @@
       }
     }, 150);
 
-    // Tự động theo dõi tiến độ mỗi 4 giây để đẩy lên Firebase khi bé kiếm thêm sao hoặc mở màn mới
     setInterval(() => {
       computePlayerStats();
       updateProfileBannerUI();
@@ -1079,7 +1352,6 @@
       }
     }, 4000);
 
-    // Đồng bộ lại chữ khi bé bấm đổi ngôn ngữ VI / EN
     const langBtn = $id('btn-lang');
     if (langBtn) {
       langBtn.addEventListener('click', () => {
