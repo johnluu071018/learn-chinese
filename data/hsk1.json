@@ -1,0 +1,287 @@
+[
+  {
+    "id": "island_1",
+    "order": 1,
+    "icon": "🔢",
+    "title": { "vi": "Số Đếm", "en": "Number" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_001", "hanzi": "一", "pinyin": "yī", "meaning": { "vi": "Số 1", "en": "One" }, "icon": "1️⃣", "canWrite": true },
+      { "id": "hsk1_002", "hanzi": "二", "pinyin": "èr", "meaning": { "vi": "Số 2", "en": "Two" }, "icon": "2️⃣", "canWrite": true },
+      { "id": "hsk1_003", "hanzi": "三", "pinyin": "sān", "meaning": { "vi": "Số 3", "en": "Three" }, "icon": "3️⃣", "canWrite": true },
+      { "id": "hsk1_004", "hanzi": "四", "pinyin": "sì", "meaning": { "vi": "Số 4", "en": "Four" }, "icon": "4️⃣", "canWrite": true },
+      { "id": "hsk1_005", "hanzi": "五", "pinyin": "wǔ", "meaning": { "vi": "Số 5", "en": "Five" }, "icon": "5️⃣", "canWrite": true },
+      { "id": "hsk1_006", "hanzi": "六", "pinyin": "liù", "meaning": { "vi": "Số 6", "en": "Six" }, "icon": "6️⃣", "canWrite": true },
+      { "id": "hsk1_007", "hanzi": "七", "pinyin": "qī", "meaning": { "vi": "Số 7", "en": "Seven" }, "icon": "7️⃣", "canWrite": true },
+      { "id": "hsk1_008", "hanzi": "八", "pinyin": "bā", "meaning": { "vi": "Số 8", "en": "Eight" }, "icon": "8️⃣", "canWrite": true },
+      { "id": "hsk1_009", "hanzi": "九", "pinyin": "jiǔ", "meaning": { "vi": "Số 9", "en": "Nine" }, "icon": "9️⃣", "canWrite": true },
+      { "id": "hsk1_010", "hanzi": "十", "pinyin": "shí", "meaning": { "vi": "Số 10", "en": "Ten" }, "icon": "🔟", "canWrite": true }
+    ]
+  },
+  {
+    "id": "island_2",
+    "order": 2,
+    "icon": "👨‍👩‍👦",
+    "title": { "vi": "Gia Đình", "en": "Family" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_011", "hanzi": "我", "pinyin": "wǒ", "meaning": { "vi": "Tôi, con", "en": "I / Me" }, "icon": "🧒", "canWrite": false },
+      { "id": "hsk1_012", "hanzi": "你", "pinyin": "nǐ", "meaning": { "vi": "Bạn", "en": "You" }, "icon": "👉", "canWrite": false },
+      { "id": "hsk1_013", "hanzi": "他", "pinyin": "tā", "meaning": { "vi": "Anh ấy", "en": "He / Him" }, "icon": "👦", "canWrite": true },
+      { "id": "hsk1_014", "hanzi": "她", "pinyin": "tā", "meaning": { "vi": "Cô ấy", "en": "She / Her" }, "icon": "👧", "canWrite": true },
+      { "id": "hsk1_015", "hanzi": "爸爸", "pinyin": "bàba", "meaning": { "vi": "Bố", "en": "Dad" }, "icon": "👨", "canWrite": false },
+      { "id": "hsk1_016", "hanzi": "妈妈", "pinyin": "māma", "meaning": { "vi": "Mẹ", "en": "Mom" }, "icon": "👩", "canWrite": false },
+      { "id": "hsk1_017", "hanzi": "儿子", "pinyin": "érzi", "meaning": { "vi": "Con trai", "en": "Son" }, "icon": "🧑", "canWrite": true },
+      { "id": "hsk1_018", "hanzi": "女儿", "pinyin": "nǚ'ér", "meaning": { "vi": "Con gái", "en": "Daughter" }, "icon": "👧", "canWrite": true },
+      { "id": "hsk1_019", "hanzi": "人", "pinyin": "rén", "meaning": { "vi": "Người", "en": "Person" }, "icon": "🧍", "canWrite": true },
+      { "id": "hsk1_020", "hanzi": "朋友", "pinyin": "péngyou", "meaning": { "vi": "Bạn bè", "en": "Friend" }, "icon": "🤝", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_3",
+    "order": 3,
+    "icon": "👋",
+    "title": { "vi": "Chào Hỏi", "en": "Greetings" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_021", "hanzi": "好", "pinyin": "hǎo", "meaning": { "vi": "Tốt, khỏe", "en": "Good" }, "icon": "👍", "canWrite": true },
+      { "id": "hsk1_022", "hanzi": "谢谢", "pinyin": "xièxie", "meaning": { "vi": "Cảm ơn", "en": "Thank you" }, "icon": "🙏", "canWrite": false },
+      { "id": "hsk1_023", "hanzi": "不客气", "pinyin": "bú kèqi", "meaning": { "vi": "Không có gì", "en": "You're welcome" }, "icon": "😊", "canWrite": false },
+      { "id": "hsk1_024", "hanzi": "再见", "pinyin": "zàijiàn", "meaning": { "vi": "Tạm biệt", "en": "Goodbye" }, "icon": "👋", "canWrite": false },
+      { "id": "hsk1_025", "hanzi": "对不起", "pinyin": "duìbuqǐ", "meaning": { "vi": "Xin lỗi", "en": "Sorry" }, "icon": "🙇", "canWrite": false },
+      { "id": "hsk1_026", "hanzi": "没关系", "pinyin": "méi guānxi", "meaning": { "vi": "Không sao đâu", "en": "It's okay" }, "icon": "👌", "canWrite": false },
+      { "id": "hsk1_027", "hanzi": "请", "pinyin": "qǐng", "meaning": { "vi": "Xin mời", "en": "Please" }, "icon": "🤲", "canWrite": false },
+      { "id": "hsk1_028", "hanzi": "叫", "pinyin": "jiào", "meaning": { "vi": "Tên là, gọi", "en": "To be called" }, "icon": "🗣️", "canWrite": true },
+      { "id": "hsk1_029", "hanzi": "名字", "pinyin": "míngzi", "meaning": { "vi": "Tên", "en": "Name" }, "icon": "🏷️", "canWrite": false },
+      { "id": "hsk1_030", "hanzi": "喂", "pinyin": "wèi", "meaning": { "vi": "Alo", "en": "Hello (phone)" }, "icon": "📞", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_4",
+    "order": 4,
+    "icon": "🍎",
+    "title": { "vi": "Ăn Uống", "en": "Food & Drink" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_031", "hanzi": "水", "pinyin": "shuǐ", "meaning": { "vi": "Nước", "en": "Water" }, "icon": "💧", "canWrite": true },
+      { "id": "hsk1_032", "hanzi": "茶", "pinyin": "chá", "meaning": { "vi": "Trà", "en": "Tea" }, "icon": "🍵", "canWrite": false },
+      { "id": "hsk1_033", "hanzi": "米饭", "pinyin": "mǐfàn", "meaning": { "vi": "Cơm", "en": "Rice" }, "icon": "🍚", "canWrite": false },
+      { "id": "hsk1_034", "hanzi": "菜", "pinyin": "cài", "meaning": { "vi": "Món ăn, rau", "en": "Dish / Vegetable" }, "icon": "🥗", "canWrite": false },
+      { "id": "hsk1_035", "hanzi": "苹果", "pinyin": "píngguǒ", "meaning": { "vi": "Quả táo", "en": "Apple" }, "icon": "🍎", "canWrite": false },
+      { "id": "hsk1_036", "hanzi": "水果", "pinyin": "shuǐguǒ", "meaning": { "vi": "Trái cây", "en": "Fruit" }, "icon": "🍓", "canWrite": false },
+      { "id": "hsk1_037", "hanzi": "吃", "pinyin": "chī", "meaning": { "vi": "Ăn", "en": "To eat" }, "icon": "😋", "canWrite": true },
+      { "id": "hsk1_038", "hanzi": "喝", "pinyin": "hē", "meaning": { "vi": "Uống", "en": "To drink" }, "icon": "🥤", "canWrite": false },
+      { "id": "hsk1_039", "hanzi": "杯子", "pinyin": "bēizi", "meaning": { "vi": "Cái cốc", "en": "Cup" }, "icon": "🥛", "canWrite": false },
+      { "id": "hsk1_040", "hanzi": "饭馆", "pinyin": "fànguǎn", "meaning": { "vi": "Nhà hàng", "en": "Restaurant" }, "icon": "🍽️", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_5",
+    "order": 5,
+    "icon": "🐱",
+    "title": { "vi": "Thiên Nhiên & Thú Cưng", "en": "Nature & Pets" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_041", "hanzi": "猫", "pinyin": "māo", "meaning": { "vi": "Con mèo", "en": "Cat" }, "icon": "🐱", "canWrite": false },
+      { "id": "hsk1_042", "hanzi": "狗", "pinyin": "gǒu", "meaning": { "vi": "Con chó", "en": "Dog" }, "icon": "🐶", "canWrite": false },
+      { "id": "hsk1_043", "hanzi": "天气", "pinyin": "tiānqì", "meaning": { "vi": "Thời tiết", "en": "Weather" }, "icon": "🌤️", "canWrite": false },
+      { "id": "hsk1_044", "hanzi": "下雨", "pinyin": "xiàyǔ", "meaning": { "vi": "Trời mưa", "en": "To rain" }, "icon": "🌧️", "canWrite": false },
+      { "id": "hsk1_045", "hanzi": "冷", "pinyin": "lěng", "meaning": { "vi": "Lạnh", "en": "Cold" }, "icon": "🥶", "canWrite": false },
+      { "id": "hsk1_046", "hanzi": "热", "pinyin": "rè", "meaning": { "vi": "Nóng", "en": "Hot" }, "icon": "🥵", "canWrite": false },
+      { "id": "hsk1_047", "hanzi": "大", "pinyin": "dà", "meaning": { "vi": "To, lớn", "en": "Big" }, "icon": "🐘", "canWrite": true },
+      { "id": "hsk1_048", "hanzi": "小", "pinyin": "xiǎo", "meaning": { "vi": "Nhỏ, bé", "en": "Small" }, "icon": "🐜", "canWrite": true },
+      { "id": "hsk1_049", "hanzi": "多", "pinyin": "duō", "meaning": { "vi": "Nhiều", "en": "Many / Much" }, "icon": "🌟", "canWrite": true },
+      { "id": "hsk1_050", "hanzi": "少", "pinyin": "shǎo", "meaning": { "vi": "Ít", "en": "Few / Little" }, "icon": "🤏", "canWrite": true }
+    ]
+  },
+  {
+    "id": "island_6",
+    "order": 6,
+    "icon": "🛋️",
+    "title": { "vi": "Đồ Vật Quanh Nhà", "en": "Home Objects" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_051", "hanzi": "书", "pinyin": "shū", "meaning": { "vi": "Quyển sách", "en": "Book" }, "icon": "📖", "canWrite": true },
+      { "id": "hsk1_052", "hanzi": "桌子", "pinyin": "zhuōzi", "meaning": { "vi": "Cái bàn", "en": "Table" }, "icon": "🛋️", "canWrite": false },
+      { "id": "hsk1_053", "hanzi": "椅子", "pinyin": "yǐzi", "meaning": { "vi": "Cái ghế", "en": "Chair" }, "icon": "🪑", "canWrite": false },
+      { "id": "hsk1_054", "hanzi": "衣服", "pinyin": "yīfu", "meaning": { "vi": "Quần áo", "en": "Clothes" }, "icon": "👕", "canWrite": false },
+      { "id": "hsk1_055", "hanzi": "电视", "pinyin": "diànshì", "meaning": { "vi": "Ti vi", "en": "TV" }, "icon": "📺", "canWrite": false },
+      { "id": "hsk1_056", "hanzi": "电脑", "pinyin": "diànnǎo", "meaning": { "vi": "Máy tính", "en": "Computer" }, "icon": "💻", "canWrite": false },
+      { "id": "hsk1_057", "hanzi": "电影", "pinyin": "diànyǐng", "meaning": { "vi": "Bộ phim", "en": "Movie" }, "icon": "🎬", "canWrite": false },
+      { "id": "hsk1_058", "hanzi": "东西", "pinyin": "dōngxi", "meaning": { "vi": "Đồ vật", "en": "Thing" }, "icon": "🎁", "canWrite": false },
+      { "id": "hsk1_059", "hanzi": "钱", "pinyin": "qián", "meaning": { "vi": "Tiền", "en": "Money" }, "icon": "💰", "canWrite": false },
+      { "id": "hsk1_060", "hanzi": "个", "pinyin": "gè", "meaning": { "vi": "Cái, chiếc", "en": "Piece (measure)" }, "icon": "🔵", "canWrite": true }
+    ]
+  },
+  {
+    "id": "island_7",
+    "order": 7,
+    "icon": "🏃",
+    "title": { "vi": "Hành Động", "en": "Actions" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_061", "hanzi": "看", "pinyin": "kàn", "meaning": { "vi": "Nhìn, xem", "en": "To look / Watch" }, "icon": "👀", "canWrite": false },
+      { "id": "hsk1_062", "hanzi": "看见", "pinyin": "kànjiàn", "meaning": { "vi": "Nhìn thấy", "en": "To see" }, "icon": "🔭", "canWrite": false },
+      { "id": "hsk1_063", "hanzi": "听", "pinyin": "tīng", "meaning": { "vi": "Nghe", "en": "To listen" }, "icon": "👂", "canWrite": false },
+      { "id": "hsk1_064", "hanzi": "说", "pinyin": "shuō", "meaning": { "vi": "Nói", "en": "To speak" }, "icon": "🗨️", "canWrite": false },
+      { "id": "hsk1_065", "hanzi": "读", "pinyin": "dú", "meaning": { "vi": "Đọc", "en": "To read" }, "icon": "🤓", "canWrite": false },
+      { "id": "hsk1_066", "hanzi": "写", "pinyin": "xiě", "meaning": { "vi": "Viết", "en": "To write" }, "icon": "✍️", "canWrite": true },
+      { "id": "hsk1_067", "hanzi": "坐", "pinyin": "zuò", "meaning": { "vi": "Ngồi", "en": "To sit" }, "icon": "🧘", "canWrite": true },
+      { "id": "hsk1_068", "hanzi": "睡觉", "pinyin": "shuìjiào", "meaning": { "vi": "Đi ngủ", "en": "To sleep" }, "icon": "😴", "canWrite": false },
+      { "id": "hsk1_069", "hanzi": "来", "pinyin": "lái", "meaning": { "vi": "Đến", "en": "To come" }, "icon": "🏃", "canWrite": true },
+      { "id": "hsk1_070", "hanzi": "去", "pinyin": "qù", "meaning": { "vi": "Đi", "en": "To go" }, "icon": "🚶", "canWrite": true }
+    ]
+  },
+  {
+    "id": "island_8",
+    "order": 8,
+    "icon": "🏫",
+    "title": { "vi": "Trường Học & Nghề Nghiệp", "en": "School & Jobs" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_071", "hanzi": "老师", "pinyin": "lǎoshī", "meaning": { "vi": "Thầy / Cô giáo", "en": "Teacher" }, "icon": "👩‍🏫", "canWrite": false },
+      { "id": "hsk1_072", "hanzi": "学生", "pinyin": "xuésheng", "meaning": { "vi": "Học sinh", "en": "Student" }, "icon": "🧑‍🎓", "canWrite": false },
+      { "id": "hsk1_073", "hanzi": "学习", "pinyin": "xuéxí", "meaning": { "vi": "Học tập", "en": "To study" }, "icon": "📚", "canWrite": false },
+      { "id": "hsk1_074", "hanzi": "同学", "pinyin": "tóngxué", "meaning": { "vi": "Bạn cùng lớp", "en": "Classmate" }, "icon": "🧑‍🤝‍🧑", "canWrite": false },
+      { "id": "hsk1_075", "hanzi": "学校", "pinyin": "xuéxiào", "meaning": { "vi": "Trường học", "en": "School" }, "icon": "🏫", "canWrite": false },
+      { "id": "hsk1_076", "hanzi": "汉语", "pinyin": "Hànyǔ", "meaning": { "vi": "Tiếng Trung", "en": "Chinese" }, "icon": "🇨🇳", "canWrite": false },
+      { "id": "hsk1_077", "hanzi": "医生", "pinyin": "yīshēng", "meaning": { "vi": "Bác sĩ", "en": "Doctor" }, "icon": "👨‍⚕️", "canWrite": false },
+      { "id": "hsk1_078", "hanzi": "医院", "pinyin": "yīyuàn", "meaning": { "vi": "Bệnh viện", "en": "Hospital" }, "icon": "🏥", "canWrite": false },
+      { "id": "hsk1_079", "hanzi": "工作", "pinyin": "gōngzuò", "meaning": { "vi": "Công việc", "en": "Work / Job" }, "icon": "💼", "canWrite": false },
+      { "id": "hsk1_080", "hanzi": "先生", "pinyin": "xiānsheng", "meaning": { "vi": "Ông, ngài", "en": "Mr. / Sir" }, "icon": "🤵", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_9",
+    "order": 9,
+    "icon": "✈️",
+    "title": { "vi": "Đi Lại & Địa Điểm", "en": "Travel & Places" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_081", "hanzi": "家", "pinyin": "jiā", "meaning": { "vi": "Nhà, gia đình", "en": "Home / Family" }, "icon": "🏠", "canWrite": false },
+      { "id": "hsk1_082", "hanzi": "商店", "pinyin": "shāngdiàn", "meaning": { "vi": "Cửa hàng", "en": "Shop / Store" }, "icon": "🏪", "canWrite": false },
+      { "id": "hsk1_083", "hanzi": "火车站", "pinyin": "huǒchēzhàn", "meaning": { "vi": "Ga tàu hỏa", "en": "Train station" }, "icon": "🚉", "canWrite": false },
+      { "id": "hsk1_084", "hanzi": "出租车", "pinyin": "chūzūchē", "meaning": { "vi": "Xe taxi", "en": "Taxi" }, "icon": "🚕", "canWrite": false },
+      { "id": "hsk1_085", "hanzi": "飞机", "pinyin": "fēijī", "meaning": { "vi": "Máy bay", "en": "Airplane" }, "icon": "✈️", "canWrite": false },
+      { "id": "hsk1_086", "hanzi": "开", "pinyin": "kāi", "meaning": { "vi": "Mở, lái xe", "en": "To open / Drive" }, "icon": "🚗", "canWrite": true },
+      { "id": "hsk1_087", "hanzi": "回", "pinyin": "huí", "meaning": { "vi": "Quay về", "en": "To return" }, "icon": "↩️", "canWrite": true },
+      { "id": "hsk1_088", "hanzi": "住", "pinyin": "zhù", "meaning": { "vi": "Sống, ở", "en": "To live / Stay" }, "icon": "🏡", "canWrite": false },
+      { "id": "hsk1_089", "hanzi": "中国", "pinyin": "Zhōngguó", "meaning": { "vi": "Trung Quốc", "en": "China" }, "icon": "🐼", "canWrite": false },
+      { "id": "hsk1_090", "hanzi": "北京", "pinyin": "Běijīng", "meaning": { "vi": "Bắc Kinh", "en": "Beijing" }, "icon": "🏯", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_10",
+    "order": 10,
+    "icon": "🧭",
+    "title": { "vi": "Phương Hướng", "en": "Directions" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_091", "hanzi": "上", "pinyin": "shàng", "meaning": { "vi": "Trên, lên", "en": "Up / On" }, "icon": "⬆️", "canWrite": true },
+      { "id": "hsk1_092", "hanzi": "下", "pinyin": "xià", "meaning": { "vi": "Dưới, xuống", "en": "Down / Under" }, "icon": "⬇️", "canWrite": true },
+      { "id": "hsk1_093", "hanzi": "前面", "pinyin": "qiánmiàn", "meaning": { "vi": "Phía trước", "en": "In front" }, "icon": "⏩", "canWrite": false },
+      { "id": "hsk1_094", "hanzi": "后面", "pinyin": "hòumiàn", "meaning": { "vi": "Phía sau", "en": "Behind" }, "icon": "⏪", "canWrite": false },
+      { "id": "hsk1_095", "hanzi": "里", "pinyin": "lǐ", "meaning": { "vi": "Bên trong", "en": "Inside" }, "icon": "📦", "canWrite": false },
+      { "id": "hsk1_096", "hanzi": "在", "pinyin": "zài", "meaning": { "vi": "Ở tại", "en": "At / In" }, "icon": "📍", "canWrite": true },
+      { "id": "hsk1_097", "hanzi": "这", "pinyin": "zhè", "meaning": { "vi": "Này, đây", "en": "This" }, "icon": "👇", "canWrite": false },
+      { "id": "hsk1_098", "hanzi": "那", "pinyin": "nà", "meaning": { "vi": "Kia, đó", "en": "That" }, "icon": "👉", "canWrite": false },
+      { "id": "hsk1_099", "hanzi": "哪", "pinyin": "nǎ", "meaning": { "vi": "Nào", "en": "Which" }, "icon": "🤔", "canWrite": false },
+      { "id": "hsk1_100", "hanzi": "哪儿", "pinyin": "nǎr", "meaning": { "vi": "Ở đâu", "en": "Where" }, "icon": "🗺️", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_11",
+    "order": 11,
+    "icon": "📅",
+    "title": { "vi": "Ngày & Tháng", "en": "Calendar" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_101", "hanzi": "年", "pinyin": "nián", "meaning": { "vi": "Năm", "en": "Year" }, "icon": "🗓️", "canWrite": true },
+      { "id": "hsk1_102", "hanzi": "月", "pinyin": "yuè", "meaning": { "vi": "Tháng, mặt trăng", "en": "Month / Moon" }, "icon": "🌙", "canWrite": true },
+      { "id": "hsk1_103", "hanzi": "日", "pinyin": "rì", "meaning": { "vi": "Ngày, mặt trời", "en": "Day / Sun" }, "icon": "☀️", "canWrite": true },
+      { "id": "hsk1_104", "hanzi": "星期", "pinyin": "xīngqī", "meaning": { "vi": "Tuần, thứ", "en": "Week" }, "icon": "📅", "canWrite": false },
+      { "id": "hsk1_105", "hanzi": "今天", "pinyin": "jīntiān", "meaning": { "vi": "Hôm nay", "en": "Today" }, "icon": "📌", "canWrite": false },
+      { "id": "hsk1_106", "hanzi": "明天", "pinyin": "míngtiān", "meaning": { "vi": "Ngày mai", "en": "Tomorrow" }, "icon": "🌅", "canWrite": false },
+      { "id": "hsk1_107", "hanzi": "昨天", "pinyin": "zuótiān", "meaning": { "vi": "Hôm qua", "en": "Yesterday" }, "icon": "🕰️", "canWrite": false },
+      { "id": "hsk1_108", "hanzi": "上午", "pinyin": "shàngwǔ", "meaning": { "vi": "Buổi sáng", "en": "Morning" }, "icon": "🌄", "canWrite": false },
+      { "id": "hsk1_109", "hanzi": "中午", "pinyin": "zhōngwǔ", "meaning": { "vi": "Buổi trưa", "en": "Noon" }, "icon": "🌞", "canWrite": false },
+      { "id": "hsk1_110", "hanzi": "下午", "pinyin": "xiàwǔ", "meaning": { "vi": "Buổi chiều", "en": "Afternoon" }, "icon": "🌇", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_12",
+    "order": 12,
+    "icon": "⏰",
+    "title": { "vi": "Đồng Hồ & Câu Hỏi", "en": "Clock & Questions" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_111", "hanzi": "点", "pinyin": "diǎn", "meaning": { "vi": "Giờ", "en": "O'clock" }, "icon": "🕒", "canWrite": false },
+      { "id": "hsk1_112", "hanzi": "分钟", "pinyin": "fēnzhōng", "meaning": { "vi": "Phút", "en": "Minute" }, "icon": "⏱️", "canWrite": false },
+      { "id": "hsk1_113", "hanzi": "现在", "pinyin": "xiànzài", "meaning": { "vi": "Bây giờ", "en": "Now" }, "icon": "⏰", "canWrite": false },
+      { "id": "hsk1_114", "hanzi": "时候", "pinyin": "shíhou", "meaning": { "vi": "Lúc, khi", "en": "Time / Moment" }, "icon": "⏳", "canWrite": false },
+      { "id": "hsk1_115", "hanzi": "岁", "pinyin": "suì", "meaning": { "vi": "Tuổi", "en": "Years old" }, "icon": "🎂", "canWrite": true },
+      { "id": "hsk1_116", "hanzi": "几", "pinyin": "jǐ", "meaning": { "vi": "Mấy", "en": "How many" }, "icon": "🔢", "canWrite": true },
+      { "id": "hsk1_117", "hanzi": "多少", "pinyin": "duōshao", "meaning": { "vi": "Bao nhiêu", "en": "How much" }, "icon": "🧮", "canWrite": false },
+      { "id": "hsk1_118", "hanzi": "什么", "pinyin": "shénme", "meaning": { "vi": "Cái gì", "en": "What" }, "icon": "❓", "canWrite": false },
+      { "id": "hsk1_119", "hanzi": "谁", "pinyin": "shéi", "meaning": { "vi": "Ai", "en": "Who" }, "icon": "👤", "canWrite": false },
+      { "id": "hsk1_120", "hanzi": "怎么", "pinyin": "zěnme", "meaning": { "vi": "Như thế nào", "en": "How" }, "icon": "🤷", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_13",
+    "order": 13,
+    "icon": "🛒",
+    "title": { "vi": "Mua Sắm & Giao Tiếp", "en": "Shopping & Chat" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_121", "hanzi": "买", "pinyin": "mǎi", "meaning": { "vi": "Mua", "en": "To buy" }, "icon": "🛒", "canWrite": true },
+      { "id": "hsk1_122", "hanzi": "块", "pinyin": "kuài", "meaning": { "vi": "Đồng (tiền)", "en": "Yuan (money)" }, "icon": "💵", "canWrite": false },
+      { "id": "hsk1_123", "hanzi": "打电话", "pinyin": "dǎ diànhuà", "meaning": { "vi": "Gọi điện thoại", "en": "Call on phone" }, "icon": "📱", "canWrite": false },
+      { "id": "hsk1_124", "hanzi": "做", "pinyin": "zuò", "meaning": { "vi": "Làm", "en": "To do / Make" }, "icon": "🛠️", "canWrite": false },
+      { "id": "hsk1_125", "hanzi": "爱", "pinyin": "ài", "meaning": { "vi": "Yêu", "en": "To love" }, "icon": "❤️", "canWrite": false },
+      { "id": "hsk1_126", "hanzi": "喜欢", "pinyin": "xǐhuan", "meaning": { "vi": "Thích", "en": "To like" }, "icon": "😍", "canWrite": false },
+      { "id": "hsk1_127", "hanzi": "认识", "pinyin": "rènshi", "meaning": { "vi": "Quen biết", "en": "To know (someone)" }, "icon": "🤝", "canWrite": false },
+      { "id": "hsk1_128", "hanzi": "想", "pinyin": "xiǎng", "meaning": { "vi": "Muốn, nhớ", "en": "To want / Think" }, "icon": "💭", "canWrite": false },
+      { "id": "hsk1_129", "hanzi": "会", "pinyin": "huì", "meaning": { "vi": "Biết làm", "en": "Can / Know how" }, "icon": "💡", "canWrite": true },
+      { "id": "hsk1_130", "hanzi": "能", "pinyin": "néng", "meaning": { "vi": "Có thể", "en": "Can / Be able to" }, "icon": "💪", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_14",
+    "order": 14,
+    "icon": "😄",
+    "title": { "vi": "Cảm Xúc & Phủ Định", "en": "Feelings & Expressions" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_131", "hanzi": "高兴", "pinyin": "gāoxìng", "meaning": { "vi": "Vui vẻ", "en": "Happy" }, "icon": "😄", "canWrite": false },
+      { "id": "hsk1_132", "hanzi": "漂亮", "pinyin": "piàoliang", "meaning": { "vi": "Xinh đẹp", "en": "Pretty / Beautiful" }, "icon": "🌸", "canWrite": false },
+      { "id": "hsk1_133", "hanzi": "很", "pinyin": "hěn", "meaning": { "vi": "Rất", "en": "Very" }, "icon": "✨", "canWrite": false },
+      { "id": "hsk1_134", "hanzi": "太", "pinyin": "tài", "meaning": { "vi": "Quá, lắm", "en": "Too / Extremely" }, "icon": "🤩", "canWrite": true },
+      { "id": "hsk1_135", "hanzi": "都", "pinyin": "dōu", "meaning": { "vi": "Đều, tất cả", "en": "All / Both" }, "icon": "👨‍👩‍👧‍👦", "canWrite": false },
+      { "id": "hsk1_136", "hanzi": "和", "pinyin": "hé", "meaning": { "vi": "Và", "en": "And" }, "icon": "➕", "canWrite": false },
+      { "id": "hsk1_137", "hanzi": "也", "pinyin": "yě", "meaning": { "vi": "Cũng", "en": "Also / Too" }, "icon": "👯", "canWrite": true },
+      { "id": "hsk1_138", "hanzi": "没", "pinyin": "méi", "meaning": { "vi": "Không, chưa", "en": "Not" }, "icon": "🙅", "canWrite": false },
+      { "id": "hsk1_139", "hanzi": "没有", "pinyin": "méiyǒu", "meaning": { "vi": "Không có", "en": "Don't have" }, "icon": "❌", "canWrite": false },
+      { "id": "hsk1_140", "hanzi": "怎么样", "pinyin": "zěnmeyàng", "meaning": { "vi": "Thế nào", "en": "How about it" }, "icon": "👍", "canWrite": false }
+    ]
+  },
+  {
+    "id": "island_15",
+    "order": 15,
+    "icon": "📚",
+    "title": { "vi": "Ngữ Pháp", "en": "Grammar" },
+    "passScore": 4,
+    "words": [
+      { "id": "hsk1_141", "hanzi": "是", "pinyin": "shì", "meaning": { "vi": "Là", "en": "To be (is/am/are)" }, "icon": "✅", "canWrite": false },
+      { "id": "hsk1_142", "hanzi": "有", "pinyin": "yǒu", "meaning": { "vi": "Có", "en": "To have" }, "icon": "🎒", "canWrite": true },
+      { "id": "hsk1_143", "hanzi": "不", "pinyin": "bù", "meaning": { "vi": "Không", "en": "No / Not" }, "icon": "🚫", "canWrite": true },
+      { "id": "hsk1_144", "hanzi": "的", "pinyin": "de", "meaning": { "vi": "Của", "en": "Of (possessive)" }, "icon": "🔗", "canWrite": false },
+      { "id": "hsk1_145", "hanzi": "了", "pinyin": "le", "meaning": { "vi": "Rồi (đã xong)", "en": "Done (particle)" }, "icon": "🏁", "canWrite": true },
+      { "id": "hsk1_146", "hanzi": "吗", "pinyin": "ma", "meaning": { "vi": "Không? (câu hỏi)", "en": "Question marker" }, "icon": "❔", "canWrite": true },
+      { "id": "hsk1_147", "hanzi": "呢", "pinyin": "ne", "meaning": { "vi": "Còn... thì sao?", "en": "What about...?" }, "icon": "🤨", "canWrite": false },
+      { "id": "hsk1_148", "hanzi": "本", "pinyin": "běn", "meaning": { "vi": "Quyển, cuốn", "en": "Book (measure)" }, "icon": "📓", "canWrite": true },
+      { "id": "hsk1_149", "hanzi": "些", "pinyin": "xiē", "meaning": { "vi": "Một vài", "en": "Some" }, "icon": "🍇", "canWrite": false },
+      { "id": "hsk1_150", "hanzi": "一点儿", "pinyin": "yìdiǎnr", "meaning": { "vi": "Một chút", "en": "A little bit" }, "icon": "🍬", "canWrite": false }
+    ]
+  }
+]
