@@ -1,37 +1,33 @@
-// ===== LEARN CHINESE HSK 1 - UPDATE 1.8 (IOS BOTTOM TAB BAR NAVIGATION) =====
+// ===== LEARN CHINESE - UPDATE 2.6 (REMOVE GAMES -> REPLACE WITH TOPICS TAB) =====
 (function () {
   const NAV_TEXT = {
     vi: {
       tabLessons: 'Bài học',
       tabPractice: 'Luyện tập',
-      tabGames: 'Trò chơi',
+      tabTopics: 'Chủ đề',
       tabDict: 'Từ điển',
       tabRank: 'Xếp hạng',
       hdrPracticeTitle: '🎯 Khu Luyện Tập 4 Kỹ Năng',
-      hdrPracticeSub: 'Luyện viết chữ Hán, nghe đọc giao tiếp hằng ngày và phản xạ nói tiếng Trung.',
-      hdrGamesTitle: '🎮 Khu Trò Chơi & Đổi Quà',
-      hdrGamesSub: 'Chơi game ôn từ vựng để kiếm thêm sao, mở thẻ K-Pop và đổi phần thưởng thật!',
+      hdrPracticeSub: 'Luyện viết chữ Hán, nghe đọc giao tiếp, phản xạ nói, Podcast và thi thử chứng chỉ.',
       hdrDictTitle: '📖 Từ Điển & Sổ Từ Của Bé',
       hdrDictSub: 'Tra nhanh 150 từ HSK 1 (offline) hoặc dịch mọi từ mới bên ngoài để nghe đọc và tập tô.',
-      dictTipText: '💡 Mẹo: Mọi từ mới tra online hoặc bấm nghe trong từ điển sẽ tự gom vào "Từ đã tra" để bé học Flashcard và làm trắc nghiệm lại.'
+      dictTipText: '💡 Mẹo: Mọi từ mới tra online hoặc bấm nghe trong từ điển sẽ tự gom vào "Từ đã tra" để học Flashcard và làm trắc nghiệm lại.'
     },
     en: {
       tabLessons: 'Lessons',
       tabPractice: 'Practice',
-      tabGames: 'Games',
+      tabTopics: 'Topics',
       tabDict: 'Dict',
       tabRank: 'Rank',
       hdrPracticeTitle: '🎯 4-Skill Practice Hub',
-      hdrPracticeSub: 'Practice Hanzi writing, everyday conversations, and speaking reflexes.',
-      hdrGamesTitle: '🎮 Arcade & Reward Shop',
-      hdrGamesSub: 'Play fun games to earn bonus stars, collect photocards, and redeem real rewards!',
+      hdrPracticeSub: 'Practice Hanzi writing, conversations, speaking reflexes, Podcast, and mock exams.',
       hdrDictTitle: '📖 Dictionary & Word Bank',
       hdrDictSub: 'Search 150 HSK 1 words offline or translate any new word online to listen and trace.',
       dictTipText: '💡 Tip: New words you translate online are automatically saved in "Searched Words" for flashcard and quiz review.'
     }
   };
 
-  let activeTab = 'lessons'; // 'lessons' | 'practice' | 'games' | 'dict'
+  let activeTab = 'lessons'; // 'lessons' | 'practice' | 'topics' | 'dict'
   const $id = (id) => document.getElementById(id);
 
   function getLang() {
@@ -43,16 +39,21 @@
   }
 
   function injectNavStyles() {
-    if ($id('update-1-8-nav-styles')) return;
+    const old = $id('update-1-8-nav-styles');
+    if (old) old.remove();
     const style = document.createElement('style');
     style.id = 'update-1-8-nav-styles';
     style.textContent = `
-      /* Tạo khoảng trống đáy để thanh menu không che mất Màn 15 */
+      /* Xóa hoàn toàn khu Game cũ (Boss Fight, Memory, Star Shop, Photocards) */
+      #arcade-hub,
+      #ios-hdr-games {
+        display: none !important;
+      }
+
       #view-map {
         padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
       }
 
-      /* Tiêu đề gọn cho từng tab */
       .ios-tab-header {
         display: none;
         background: linear-gradient(135deg, rgba(45, 17, 89, 0.9), rgba(26, 8, 54, 0.94));
@@ -88,20 +89,26 @@
         line-height: 1.45;
       }
 
-      /* === TAB 1: BÀI HỌC (15 MÀN) === */
-      #view-map.nav-tab-lessons #arcade-hub,
-      #view-map.nav-tab-lessons #dict-hub-bar,
-      #view-map.nav-tab-lessons #writing-hub-bar,
-      #view-map.nav-tab-lessons #dt-hub-bar,
-      #view-map.nav-tab-lessons #sp-hub-bar {
+      /* Panel 30 Chủ đề đời sống chỉ hiện khi đang ở tab Topics */
+      #life-topics-panel {
         display: none !important;
       }
 
-      /* === TAB 2: LUYỆN TẬP (VIẾT + GIAO TIẾP + SPEAKING) === */
+      /* === TAB 1: BÀI HỌC === */
+      #view-map.nav-tab-lessons #dict-hub-bar,
+      #view-map.nav-tab-lessons #writing-hub-bar,
+      #view-map.nav-tab-lessons #dt-hub-bar,
+      #view-map.nav-tab-lessons #sp-hub-bar,
+      #view-map.nav-tab-lessons #pod-hub-bar,
+      #view-map.nav-tab-lessons #r4-hub-bar,
+      #view-map.nav-tab-lessons #exam-hub-bar {
+        display: none !important;
+      }
+
+      /* === TAB 2: LUYỆN TẬP === */
       #view-map.nav-tab-practice #profile-rank-bar,
       #view-map.nav-tab-practice #map-subtitle,
       #view-map.nav-tab-practice #island-list,
-      #view-map.nav-tab-practice #arcade-hub,
       #view-map.nav-tab-practice #dict-hub-bar {
         display: none !important;
       }
@@ -122,40 +129,43 @@
         border-radius: 20px !important;
       }
 
-      /* === TAB 3: TRÒ CHƠI & ĐỔI QUÀ === */
-      #view-map.nav-tab-games #profile-rank-bar,
-      #view-map.nav-tab-games #map-subtitle,
-      #view-map.nav-tab-games #island-list,
-      #view-map.nav-tab-games #dict-hub-bar,
-      #view-map.nav-tab-games #writing-hub-bar,
-      #view-map.nav-tab-games #dt-hub-bar,
-      #view-map.nav-tab-games #sp-hub-bar {
+      /* === TAB 3: TOPICS (30 CHỦ ĐỀ GIAO TIẾP THỰC TẾ — LUÔN MỞ) === */
+      #view-map.nav-tab-topics #lg-level-switcher,
+      #view-map.nav-tab-topics #profile-rank-bar,
+      #view-map.nav-tab-topics #dq-card-wrap,
+      #view-map.nav-tab-topics #map-subtitle,
+      #view-map.nav-tab-topics #island-list,
+      #view-map.nav-tab-topics #lg-next-level-gate,
+      #view-map.nav-tab-topics #lg-hsk1-checklist,
+      #view-map.nav-tab-topics #lg-hsk2-lessons-panel,
+      #view-map.nav-tab-topics #lg-hsk2-practice-panel,
+      #view-map.nav-tab-topics #hsk2-lessons-real,
+      #view-map.nav-tab-topics #ios-hdr-practice,
+      #view-map.nav-tab-topics #ios-hdr-dict,
+      #view-map.nav-tab-topics #ios-dict-tip,
+      #view-map.nav-tab-topics #dict-hub-bar,
+      #view-map.nav-tab-topics #writing-hub-bar,
+      #view-map.nav-tab-topics #dt-hub-bar,
+      #view-map.nav-tab-topics #sp-hub-bar,
+      #view-map.nav-tab-topics #pod-hub-bar,
+      #view-map.nav-tab-topics #r4-hub-bar,
+      #view-map.nav-tab-topics #exam-hub-bar {
         display: none !important;
       }
-      #view-map.nav-tab-games #ios-hdr-games {
+      #view-map.nav-tab-topics #life-topics-panel {
         display: block !important;
-      }
-      #view-map.nav-tab-games #arcade-hub {
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 12px !important;
-        margin: 0 0 16px !important;
-      }
-      #view-map.nav-tab-games #arcade-hub button {
-        min-height: 112px !important;
-        padding: 16px 12px !important;
-        border-radius: 20px !important;
-        font-size: 0.96rem !important;
       }
 
       /* === TAB 4: TỪ ĐIỂN === */
       #view-map.nav-tab-dict #profile-rank-bar,
       #view-map.nav-tab-dict #map-subtitle,
       #view-map.nav-tab-dict #island-list,
-      #view-map.nav-tab-dict #arcade-hub,
       #view-map.nav-tab-dict #writing-hub-bar,
       #view-map.nav-tab-dict #dt-hub-bar,
-      #view-map.nav-tab-dict #sp-hub-bar {
+      #view-map.nav-tab-dict #sp-hub-bar,
+      #view-map.nav-tab-dict #pod-hub-bar,
+      #view-map.nav-tab-dict #r4-hub-bar,
+      #view-map.nav-tab-dict #exam-hub-bar {
         display: none !important;
       }
       #view-map.nav-tab-dict #ios-hdr-dict,
@@ -212,13 +222,8 @@
         -webkit-tap-highlight-color: transparent;
         transition: transform 0.12s ease, color 0.15s ease, background 0.15s ease;
       }
-      .ios-nav-item:active {
-        transform: scale(0.92);
-      }
-      .ios-nav-icon {
-        font-size: 1.35rem;
-        line-height: 1;
-      }
+      .ios-nav-item:active { transform: scale(0.92); }
+      .ios-nav-icon { font-size: 1.35rem; line-height: 1; }
       .ios-nav-label {
         font-size: 0.69rem;
         font-weight: 800;
@@ -231,9 +236,7 @@
         color: #00F0FF;
         background: rgba(255, 46, 147, 0.2);
       }
-      .ios-nav-item.active .ios-nav-label {
-        color: #FFFFFF;
-      }
+      .ios-nav-item.active .ios-nav-label { color: #FFFFFF; }
     `;
     document.head.appendChild(style);
   }
@@ -249,18 +252,12 @@
     hdrPractice.className = 'ios-tab-header';
     hdrPractice.innerHTML = `<h2 id="ios-hdr-practice-t"></h2><p id="ios-hdr-practice-s"></p>`;
 
-    const hdrGames = document.createElement('div');
-    hdrGames.id = 'ios-hdr-games';
-    hdrGames.className = 'ios-tab-header';
-    hdrGames.innerHTML = `<h2 id="ios-hdr-games-t"></h2><p id="ios-hdr-games-s"></p>`;
-
     const hdrDict = document.createElement('div');
     hdrDict.id = 'ios-hdr-dict';
     hdrDict.className = 'ios-tab-header';
     hdrDict.innerHTML = `<h2 id="ios-hdr-dict-t"></h2><p id="ios-hdr-dict-s"></p>`;
 
     viewMap.insertBefore(hdrPractice, firstChild);
-    viewMap.insertBefore(hdrGames, firstChild);
     viewMap.insertBefore(hdrDict, firstChild);
 
     const dictTip = document.createElement('div');
@@ -285,9 +282,9 @@
         <span class="ios-nav-icon">🎯</span>
         <span class="ios-nav-label" id="nav-lbl-practice"></span>
       </button>
-      <button class="ios-nav-item" data-tab="games" type="button">
-        <span class="ios-nav-icon">🎮</span>
-        <span class="ios-nav-label" id="nav-lbl-games"></span>
+      <button class="ios-nav-item" data-tab="topics" type="button">
+        <span class="ios-nav-icon">💬</span>
+        <span class="ios-nav-label" id="nav-lbl-topics"></span>
       </button>
       <button class="ios-nav-item" data-tab="dict" type="button">
         <span class="ios-nav-icon">📖</span>
@@ -319,13 +316,11 @@
     const map = [
       ['nav-lbl-lessons', t.tabLessons],
       ['nav-lbl-practice', t.tabPractice],
-      ['nav-lbl-games', t.tabGames],
+      ['nav-lbl-topics', t.tabTopics],
       ['nav-lbl-dict', t.tabDict],
       ['nav-lbl-rank', t.tabRank],
       ['ios-hdr-practice-t', t.hdrPracticeTitle],
       ['ios-hdr-practice-s', t.hdrPracticeSub],
-      ['ios-hdr-games-t', t.hdrGamesTitle],
-      ['ios-hdr-games-s', t.hdrGamesSub],
       ['ios-hdr-dict-t', t.hdrDictTitle],
       ['ios-hdr-dict-s', t.hdrDictSub],
       ['ios-dict-tip', t.dictTipText]
@@ -340,7 +335,7 @@
     activeTab = tab;
     const viewMap = $id('view-map');
     if (viewMap) {
-      viewMap.classList.remove('nav-tab-lessons', 'nav-tab-practice', 'nav-tab-games', 'nav-tab-dict');
+      viewMap.classList.remove('nav-tab-lessons', 'nav-tab-practice', 'nav-tab-topics', 'nav-tab-games', 'nav-tab-dict');
       viewMap.classList.add(`nav-tab-${tab}`);
     }
 
@@ -361,9 +356,7 @@
 
     const mapHidden = viewMap.classList.contains('hidden');
     const anyModalOpen = !!document.querySelector('.modal:not(.hidden)');
-    const shouldHide = mapHidden || anyModalOpen;
-
-    nav.classList.toggle('ios-nav-hidden', shouldHide);
+    nav.classList.toggle('ios-nav-hidden', mapHidden || anyModalOpen);
   }
 
   function initBottomNavAddon() {
@@ -374,7 +367,6 @@
     setActiveTab('lessons');
     syncNavVisibility();
 
-    // Tự động ẩn/hiện thanh menu khi chuyển màn hình học hoặc mở/đóng bất kỳ modal nào
     const observer = new MutationObserver((mutations) => {
       const nav = $id('ios-bottom-nav');
       for (const m of mutations) {
