@@ -1,9 +1,9 @@
-// ===== LEARN CHINESE HSK 1 - UPDATE 1.9.1 (FIREBASE CLOUD BACKUP & FULL MULTI-DEVICE SYNC) =====
+// ===== LEARN CHINESE HSK 1-2 - UPDATE 1.9.2 (FIREBASE CLOUD BACKUP & FULL MULTI-DEVICE SYNC) =====
 (function () {
   const FIREBASE_DB_URL = 'https://learn-chinese-12950-default-rtdb.asia-southeast1.firebasedatabase.app';
   const SYNC_META_KEY = 'hsk1_kids_sync_meta_v1';
 
-  // Danh sách toàn bộ kho dữ liệu của app cần sao lưu (đầy đủ tới Update 2.4)
+  // Danh sách toàn bộ kho dữ liệu của app cần sao lưu (đầy đủ tới Update 3.0 - HSK 2)
   const SYNC_KEYS = [
     'hsk1_kids_pwa_v1',
     'hsk1_kids_dict_v1',
@@ -15,18 +15,19 @@
     'hsk1_kids_exam_v1',
     'hsk1_kids_daily_quests_v1',
     'hsk1_kids_parent_pro_v1',
-    'hsk1_kids_podcast_v1'
-    'hsk_level_gate_v1'
+    'hsk1_kids_podcast_v1',
+    'hsk_level_gate_v1',
+    'hsk2_kids_lessons_v1'
   ];
 
   const CS_TEXT = {
     vi: {
       parentBarTitle: '☁️ Sao lưu & Đồng bộ sang máy khác',
       parentBarSubLinked: (code, time) => `Mã: ${code} • Lưu lần cuối: ${time}`,
-      parentBarSubNone: 'Chưa liên kết mã — bấm để bảo vệ sao & tiến độ học của bé',
+      parentBarSubNone: 'Chưa liên kết mã — bấm để bảo vệ sao & tiến độ học HSK 1–2',
       parentBarBtn: 'Mở ☁️',
       modalTitle: '☁️ Sao Lưu & Đồng Bộ Đám Mây',
-      modalSub: 'Dùng chung 1 Mã Gia Đình để giữ an toàn toàn bộ sao, màn học, từ đã tra, 10 bộ đề ôn, kết quả thi HSK 1 & chuyển dữ liệu sang iPhone/iPad khác.',
+      modalSub: 'Dùng chung 1 Mã Gia Đình để giữ an toàn toàn bộ sao, tiến độ HSK 1 & HSK 2, từ đã tra, 10 bộ đề ôn, kết quả thi & chuyển dữ liệu sang iPhone/iPad khác.',
       codeLabel: 'Mã Gia Đình của bạn (từ 6 ký tự, không dấu):',
       codePh: 'VD: BONG-2026 hoặc KEN0710',
       genCodeBtn: '🎲 Tạo mã ngẫu nhiên',
@@ -34,10 +35,10 @@
       copiedToast: '✓ Đã sao chép Mã Gia Đình!',
       btnBackup: '⬆️ Sao lưu máy này lên Mây',
       btnRestore: '⬇️ Tải dữ liệu từ Mây về máy này',
-      autoSyncLabel: '🔄 Tự động sao lưu ngầm khi bé kiếm thêm sao hoặc mở màn mới',
+      autoSyncLabel: '🔄 Tự động sao lưu ngầm khi kiếm thêm sao hoặc mở màn mới',
       localSummaryTitle: '📱 Dữ liệu hiện tại trên máy này:',
-      summaryLine: (name, stars, unlocked, words, dictCount, examPassed) =>
-        `${name ? `Bé ${name} • ` : ''}⭐ ${stars} sao • Mở ${unlocked}/15 màn • ${words} từ đã học • ${dictCount} từ đã tra${examPassed > 0 ? ` • Đậu ${examPassed}/5 đề HSK 1` : ''}`,
+      summaryLine: (name, stars, unlocked, words, dictCount, examPassed, hsk2Unlocked, hsk2Words) =>
+        `${name ? `Bé ${name} • ` : ''}⭐ ${stars} sao • HSK 1: ${unlocked}/15 màn (${words} từ) • ${dictCount} từ đã tra${examPassed > 0 ? ` • Đậu ${examPassed}/5 đề HSK 1` : ''}${hsk2Words > 0 || hsk2Unlocked > 1 ? ` • HSK 2: ${hsk2Unlocked}/15 màn (${hsk2Words} từ)` : ''}`,
       lastSyncNever: 'Chưa từng sao lưu',
       lastSyncAt: (t) => `☁️ Đã đồng bộ gần nhất: ${t}`,
       errInvalidCode: 'Mã Gia Đình cần có từ 6–32 ký tự (chỉ dùng chữ cái A–Z, số 0–9 và dấu gạch ngang).',
@@ -57,10 +58,10 @@
     en: {
       parentBarTitle: '☁️ Cloud Backup & Device Sync',
       parentBarSubLinked: (code, time) => `Code: ${code} • Last saved: ${time}`,
-      parentBarSubNone: 'Not linked yet — protect stars & progress across devices',
+      parentBarSubNone: 'Not linked yet — protect HSK 1–2 stars & progress across devices',
       parentBarBtn: 'Open ☁️',
       modalTitle: '☁️ Cloud Backup & Sync',
-      modalSub: 'Use one Family Code to safely back up stars, stages, dictionary, review sets, HSK 1 exam results & transfer progress to another iPhone/iPad.',
+      modalSub: 'Use one Family Code to safely back up stars, HSK 1 & HSK 2 progress, dictionary, review sets, exam results & transfer data to another iPhone/iPad.',
       codeLabel: 'Your Family Code (6+ letters/numbers):',
       codePh: 'e.g. LILY-2026 or LEO0710',
       genCodeBtn: '🎲 Random Code',
@@ -70,8 +71,8 @@
       btnRestore: '⬇️ Restore From Cloud to This Device',
       autoSyncLabel: '🔄 Auto-backup quietly when stars or progress change',
       localSummaryTitle: '📱 Current data on this device:',
-      summaryLine: (name, stars, unlocked, words, dictCount, examPassed) =>
-        `${name ? `${name} • ` : ''}⭐ ${stars} stars • ${unlocked}/15 stages • ${words} words • ${dictCount} searched${examPassed > 0 ? ` • Passed ${examPassed}/5 HSK 1 exams` : ''}`,
+      summaryLine: (name, stars, unlocked, words, dictCount, examPassed, hsk2Unlocked, hsk2Words) =>
+        `${name ? `${name} • ` : ''}⭐ ${stars} stars • HSK 1: ${unlocked}/15 stages (${words} words) • ${dictCount} searched${examPassed > 0 ? ` • Passed ${examPassed}/5 HSK 1 exams` : ''}${hsk2Words > 0 || hsk2Unlocked > 1 ? ` • HSK 2: ${hsk2Unlocked}/15 stages (${hsk2Words} words)` : ''}`,
       lastSyncNever: 'Never backed up',
       lastSyncAt: (t) => `☁️ Last synced: ${t}`,
       errInvalidCode: 'Family Code must be 6–32 characters (letters A–Z, numbers 0–9, and hyphens only).',
@@ -185,6 +186,8 @@
     let words = 0;
     let dictCount = 0;
     let examPassed = 0;
+    let hsk2Unlocked = 1;
+    let hsk2Words = 0;
 
     try {
       if (bundleObj.hsk1_kids_pwa_v1) {
@@ -224,11 +227,45 @@
       }
     } catch (e) {}
 
-    return { name, stars, unlocked, words, dictCount, examPassed };
+    try {
+      if (bundleObj.hsk2_kids_lessons_v1) {
+        const h2 = JSON.parse(bundleObj.hsk2_kids_lessons_v1);
+        hsk2Unlocked = Array.isArray(h2.unlocked) && h2.unlocked.length ? h2.unlocked.length : 1;
+        const h2Set = new Set();
+        if (h2.progress && typeof h2.progress === 'object') {
+          Object.values(h2.progress).forEach((p) => {
+            if (p && Array.isArray(p.learnedIds)) p.learnedIds.forEach((id) => h2Set.add(id));
+          });
+        }
+        hsk2Words = h2Set.size;
+      }
+    } catch (e) {}
+
+    return { name, stars, unlocked, words, dictCount, examPassed, hsk2Unlocked, hsk2Words };
   }
 
   function formatSummaryObj(s) {
-    return ct().summaryLine(s.name, s.stars, s.unlocked, s.words, s.dictCount, s.examPassed || 0);
+    return ct().summaryLine(
+      s.name,
+      s.stars,
+      s.unlocked,
+      s.words,
+      s.dictCount,
+      s.examPassed || 0,
+      s.hsk2Unlocked || 1,
+      s.hsk2Words || 0
+    );
+  }
+
+  function hasMeaningfulProgress(s) {
+    return (
+      (s.stars || 0) > 0 ||
+      (s.unlocked || 1) > 1 ||
+      (s.words || 0) > 0 ||
+      (s.examPassed || 0) > 0 ||
+      (s.hsk2Unlocked || 1) > 1 ||
+      (s.hsk2Words || 0) > 0
+    );
   }
 
   // ===== GỌI FIREBASE ĐỂ SAO LƯU & KHÔI PHỤC =====
@@ -247,12 +284,12 @@
     const summary = extractSummaryFromBundleObj(bundleObj);
 
     // Chống bấm nhầm sao lưu từ máy trắng đè lên dữ liệu đang có trên Mây
-    if (!silent && summary.stars === 0 && summary.unlocked <= 1 && summary.words === 0 && summary.examPassed === 0) {
+    if (!silent && !hasMeaningfulProgress(summary)) {
       try {
         const existing = await fetchCloudRecord(code);
         if (existing && typeof existing.bundle === 'string') {
           const cloudSummary = existing.summary || extractSummaryFromBundleObj(JSON.parse(existing.bundle));
-          if (cloudSummary.stars > 0 || cloudSummary.unlocked > 1 || cloudSummary.words > 0 || (cloudSummary.examPassed || 0) > 0) {
+          if (hasMeaningfulProgress(cloudSummary)) {
             const ok = confirm(ct().warnEmptyOverwrite(formatSummaryObj(cloudSummary)));
             if (!ok) return { cancelled: true };
           }
@@ -262,7 +299,7 @@
 
     const payload = {
       updatedAt: Date.now(),
-      version: '1.9.1',
+      version: '1.9.2',
       summary,
       bundle: bundleStr
     };
@@ -625,7 +662,7 @@
   function renderCloudSyncModal() {
     const localSummary = extractSummaryFromBundleObj(collectAllLocalData());
 
-    $id('cs-modal-title').innerHTML = `${ct().modalTitle}<span class="cs-version-pill">v1.9.1</span>`;
+    $id('cs-modal-title').innerHTML = `${ct().modalTitle}<span class="cs-version-pill">v1.9.2</span>`;
     $id('cs-modal-sub').textContent = ct().modalSub;
     $id('cs-summary-title').textContent = ct().localSummaryTitle;
     $id('cs-summary-text').textContent = formatSummaryObj(localSummary);
