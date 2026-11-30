@@ -1,9 +1,8 @@
-// ===== LEARN CHINESE HSK 1-2 - UPDATE 1.9.2 (FIREBASE CLOUD BACKUP & FULL MULTI-DEVICE SYNC) =====
+// ===== LEARN CHINESE HSK 1-2 - UPDATE 1.9.3 (FIX INFINITE OBSERVER FREEZE + FULL CLOUD SYNC) =====
 (function () {
   const FIREBASE_DB_URL = 'https://learn-chinese-12950-default-rtdb.asia-southeast1.firebasedatabase.app';
   const SYNC_META_KEY = 'hsk1_kids_sync_meta_v1';
 
-  // Danh sách toàn bộ kho dữ liệu của app cần sao lưu (đầy đủ tới Update 3.0 - HSK 2)
   const SYNC_KEYS = [
     'hsk1_kids_pwa_v1',
     'hsk1_kids_dict_v1',
@@ -96,6 +95,10 @@
 
   const $id = (id) => document.getElementById(id);
 
+  function setTextIfChanged(el, val) {
+    if (el && el.textContent !== val) el.textContent = val;
+  }
+
   function getLang() {
     return (typeof state !== 'undefined' && state && state.lang === 'en') ? 'en' : 'vi';
   }
@@ -160,7 +163,6 @@
     }
   }
 
-  // ===== ĐÓNG GÓI & TÓM TẮT DỮ LIỆU LOCALSTORAGE =====
   function collectAllLocalData() {
     const bundleObj = {};
     SYNC_KEYS.forEach((k) => {
@@ -268,7 +270,6 @@
     );
   }
 
-  // ===== GỌI FIREBASE ĐỂ SAO LƯU & KHÔI PHỤC =====
   async function fetchCloudRecord(code) {
     const res = await fetch(`${FIREBASE_DB_URL}/backups/${encodeURIComponent(code)}.json?t=${Date.now()}`, {
       cache: 'no-store'
@@ -283,7 +284,6 @@
     const hash = computeSimpleHash(bundleStr);
     const summary = extractSummaryFromBundleObj(bundleObj);
 
-    // Chống bấm nhầm sao lưu từ máy trắng đè lên dữ liệu đang có trên Mây
     if (!silent && !hasMeaningfulProgress(summary)) {
       try {
         const existing = await fetchCloudRecord(code);
@@ -299,7 +299,7 @@
 
     const payload = {
       updatedAt: Date.now(),
-      version: '1.9.2',
+      version: '1.9.3',
       summary,
       bundle: bundleStr
     };
@@ -319,7 +319,6 @@
     return { ok: true, updatedAt: payload.updatedAt };
   }
 
-  // ===== CHÈN CSS =====
   function injectCloudSyncStyles() {
     if ($id('update-1-9-cs-styles')) return;
     const style = document.createElement('style');
@@ -337,18 +336,8 @@
         margin-bottom: 12px;
       }
       .cs-parent-info { min-width: 0; flex: 1; }
-      .cs-parent-title {
-        font-size: 0.9rem;
-        font-weight: 900;
-        color: #1E1038;
-      }
-      .cs-parent-sub {
-        font-size: 0.76rem;
-        font-weight: 700;
-        color: #5A467A;
-        margin-top: 2px;
-        word-break: break-word;
-      }
+      .cs-parent-title { font-size: 0.9rem; font-weight: 900; color: #1E1038; }
+      .cs-parent-sub { font-size: 0.76rem; font-weight: 700; color: #5A467A; margin-top: 2px; word-break: break-word; }
       .cs-parent-btn {
         border: none;
         background: linear-gradient(135deg, #00B4D8, #0077B6);
@@ -361,161 +350,52 @@
         white-space: nowrap;
         flex-shrink: 0;
       }
-
       .cs-modal { z-index: 82; }
-      .cs-modal-box {
-        max-width: 480px;
-        max-height: 90vh;
-        overflow-y: auto;
-      }
+      .cs-modal-box { max-width: 480px; max-height: 90vh; overflow-y: auto; }
       .cs-version-pill {
-        font-size: 0.7rem;
-        font-weight: 800;
-        color: #0077B6;
-        background: #E0F7FF;
-        padding: 2px 8px;
-        border-radius: 999px;
-        margin-left: 6px;
-        vertical-align: middle;
+        font-size: 0.7rem; font-weight: 800; color: #0077B6; background: #E0F7FF;
+        padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle;
       }
-      .cs-sub {
-        font-size: 0.84rem;
-        font-weight: 700;
-        color: #5A467A;
-        margin: 0 0 12px;
-        line-height: 1.4;
-      }
-      .cs-summary-card {
-        background: #F7F2FF;
-        border: 1.5px solid #DFCEF7;
-        border-radius: 14px;
-        padding: 10px 12px;
-        margin-bottom: 12px;
-      }
-      .cs-summary-title {
-        font-size: 0.78rem;
-        font-weight: 900;
-        color: #7B2CBF;
-        margin-bottom: 4px;
-      }
-      .cs-summary-text {
-        font-size: 0.86rem;
-        font-weight: 800;
-        color: #1E1038;
-        line-height: 1.35;
-      }
-      .cs-last-sync {
-        font-size: 0.76rem;
-        font-weight: 800;
-        color: #008A45;
-        margin-top: 5px;
-      }
-      .cs-label {
-        font-size: 0.84rem;
-        font-weight: 900;
-        color: #1E1038;
-        margin-bottom: 6px;
-      }
+      .cs-sub { font-size: 0.84rem; font-weight: 700; color: #5A467A; margin: 0 0 12px; line-height: 1.4; }
+      .cs-summary-card { background: #F7F2FF; border: 1.5px solid #DFCEF7; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+      .cs-summary-title { font-size: 0.78rem; font-weight: 900; color: #7B2CBF; margin-bottom: 4px; }
+      .cs-summary-text { font-size: 0.86rem; font-weight: 800; color: #1E1038; line-height: 1.35; }
+      .cs-last-sync { font-size: 0.76rem; font-weight: 800; color: #008A45; margin-top: 5px; }
+      .cs-label { font-size: 0.84rem; font-weight: 900; color: #1E1038; margin-bottom: 6px; }
       .cs-code-input {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 12px 14px;
-        border: 2px solid #D8C5F5;
-        border-radius: 14px;
-        font-size: 1.05rem;
-        font-weight: 900;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: #1E1038;
-        outline: none;
-        margin-bottom: 8px;
+        width: 100%; box-sizing: border-box; padding: 12px 14px; border: 2px solid #D8C5F5;
+        border-radius: 14px; font-size: 1.05rem; font-weight: 900; letter-spacing: 0.06em;
+        text-transform: uppercase; color: #1E1038; outline: none; margin-bottom: 8px;
       }
       .cs-code-input:focus { border-color: #00B4D8; }
-      .cs-code-tools {
-        display: grid;
-        grid-template-columns: 1.2fr 1fr;
-        gap: 8px;
-        margin-bottom: 12px;
-      }
+      .cs-code-tools { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; margin-bottom: 12px; }
       .cs-tool-btn {
-        border: 1.5px solid #DFCEF7;
-        background: #F6F0FF;
-        color: #463269;
-        font-size: 0.82rem;
-        font-weight: 800;
-        padding: 9px 8px;
-        border-radius: 11px;
-        cursor: pointer;
+        border: 1.5px solid #DFCEF7; background: #F6F0FF; color: #463269;
+        font-size: 0.82rem; font-weight: 800; padding: 9px 8px; border-radius: 11px; cursor: pointer;
       }
-      .cs-main-actions {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        margin-bottom: 12px;
-      }
+      .cs-main-actions { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
       .cs-act-btn {
-        width: 100%;
-        border: none;
-        border-radius: 14px;
-        padding: 13px 14px;
-        font-size: 0.92rem;
-        font-weight: 900;
-        color: #FFFFFF;
-        cursor: pointer;
+        width: 100%; border: none; border-radius: 14px; padding: 13px 14px;
+        font-size: 0.92rem; font-weight: 900; color: #FFFFFF; cursor: pointer;
       }
       .cs-act-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-      .cs-btn-backup {
-        background: linear-gradient(135deg, #00C853, #00897B);
-        box-shadow: 0 4px 14px rgba(0, 200, 83, 0.28);
-      }
-      .cs-btn-restore {
-        background: linear-gradient(135deg, #FF2E93, #9B5DE5);
-        box-shadow: 0 4px 14px rgba(255, 46, 147, 0.28);
-      }
+      .cs-btn-backup { background: linear-gradient(135deg, #00C853, #00897B); box-shadow: 0 4px 14px rgba(0, 200, 83, 0.28); }
+      .cs-btn-restore { background: linear-gradient(135deg, #FF2E93, #9B5DE5); box-shadow: 0 4px 14px rgba(255, 46, 147, 0.28); }
       .cs-toggle-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        background: #FAF7FF;
-        border: 1.5px solid #E5D6FA;
-        border-radius: 12px;
-        padding: 10px 12px;
-        margin-bottom: 10px;
-        cursor: pointer;
-        font-size: 0.82rem;
-        font-weight: 800;
-        color: #463269;
+        display: flex; align-items: center; gap: 10px; background: #FAF7FF; border: 1.5px solid #E5D6FA;
+        border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer;
+        font-size: 0.82rem; font-weight: 800; color: #463269;
       }
-      .cs-toggle-row input {
-        width: 18px;
-        height: 18px;
-        accent-color: #00B4D8;
-        flex-shrink: 0;
-      }
-      .cs-status-box {
-        font-size: 0.86rem;
-        font-weight: 800;
-        text-align: center;
-        min-height: 22px;
-        margin-bottom: 8px;
-        line-height: 1.4;
-      }
+      .cs-toggle-row input { width: 18px; height: 18px; accent-color: #00B4D8; flex-shrink: 0; }
+      .cs-status-box { font-size: 0.86rem; font-weight: 800; text-align: center; min-height: 22px; margin-bottom: 8px; line-height: 1.4; }
       .cs-unlink-btn {
-        width: 100%;
-        border: 1.5px dashed #E5D4FA;
-        background: transparent;
-        color: #7A689C;
-        font-size: 0.8rem;
-        font-weight: 800;
-        padding: 8px;
-        border-radius: 10px;
-        cursor: pointer;
+        width: 100%; border: 1.5px dashed #E5D4FA; background: transparent; color: #7A689C;
+        font-size: 0.8rem; font-weight: 800; padding: 8px; border-radius: 10px; cursor: pointer;
       }
     `;
     document.head.appendChild(style);
   }
 
-  // ===== CHÈN KHỐI SAO LƯU VÀO ĐẦU GÓC BỐ MẸ (#parent-controls) =====
   function ensureParentSyncBanner() {
     const parentControls = $id('parent-controls');
     if (!parentControls) return;
@@ -546,16 +426,14 @@
     const btnEl = $id('btn-open-cloud-sync');
     if (!titleEl || !subEl || !btnEl) return;
 
-    titleEl.textContent = ct().parentBarTitle;
-    btnEl.textContent = ct().parentBarBtn;
-    if (syncMeta.code) {
-      subEl.textContent = ct().parentBarSubLinked(syncMeta.code, formatDateTime(syncMeta.lastSyncedAt));
-    } else {
-      subEl.textContent = ct().parentBarSubNone;
-    }
+    setTextIfChanged(titleEl, ct().parentBarTitle);
+    setTextIfChanged(btnEl, ct().parentBarBtn);
+    const subVal = syncMeta.code
+      ? ct().parentBarSubLinked(syncMeta.code, formatDateTime(syncMeta.lastSyncedAt))
+      : ct().parentBarSubNone;
+    setTextIfChanged(subEl, subVal);
   }
 
-  // ===== MODAL SAO LƯU & ĐỒNG BỘ =====
   function ensureCloudSyncModal() {
     if ($id('modal-cloud-sync')) return;
     const modal = document.createElement('div');
@@ -662,7 +540,7 @@
   function renderCloudSyncModal() {
     const localSummary = extractSummaryFromBundleObj(collectAllLocalData());
 
-    $id('cs-modal-title').innerHTML = `${ct().modalTitle}<span class="cs-version-pill">v1.9.2</span>`;
+    $id('cs-modal-title').innerHTML = `${ct().modalTitle}<span class="cs-version-pill">v1.9.3</span>`;
     $id('cs-modal-sub').textContent = ct().modalSub;
     $id('cs-summary-title').textContent = ct().localSummaryTitle;
     $id('cs-summary-text').textContent = formatSummaryObj(localSummary);
@@ -753,7 +631,6 @@
         return;
       }
 
-      // Khôi phục trọn vẹn từng kho dữ liệu về localStorage
       SYNC_KEYS.forEach((k) => {
         if (typeof bundleObj[k] === 'string') {
           localStorage.setItem(k, bundleObj[k]);
@@ -781,7 +658,6 @@
     }
   }
 
-  // ===== TỰ ĐỘNG SAO LƯU NGẦM KHI CÓ THAY ĐỔI DỮ LIỆU =====
   async function tryAutoBackup() {
     if (isBusy || !syncMeta.code || !syncMeta.autoSync || !syncMeta.lastSyncedAt) return;
     const bundleObj = collectAllLocalData();
@@ -794,23 +670,23 @@
     } catch (e) {}
   }
 
-  // ===== KHỞI TẠO =====
   function initCloudSyncAddon() {
     injectCloudSyncStyles();
     ensureParentSyncBanner();
 
+    // SỬA LỖI TREO: Chỉ theo dõi thuộc tính class của chính #modal-parent (tuyệt đối không dùng childList/subtree)
     const parentModal = $id('modal-parent');
     if (parentModal) {
       const obs = new MutationObserver(() => {
-        ensureParentSyncBanner();
+        if (!parentModal.classList.contains('hidden')) {
+          ensureParentSyncBanner();
+        }
       });
-      obs.observe(parentModal, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      obs.observe(parentModal, { attributes: true, attributeFilter: ['class'] });
     }
 
-    // Kiểm tra tự động sao lưu ngầm mỗi 25 giây
     setInterval(tryAutoBackup, 25000);
 
-    // Tự động sao lưu nhanh khi người dùng thoát app / ẩn tab
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         tryAutoBackup();
