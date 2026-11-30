@@ -1,7 +1,8 @@
-// ===== LEARN CHINESE HSK 1 - UPDATE 2.1 (WEEKLY LEADERBOARD + CHEERS + PROFILE AVATAR) =====
+// ===== LEARN CHINESE - UPDATE 2.1.1 (ALL 15 AVATARS UNLOCKED + WEEKLY LEADERBOARD + CHEERS) =====
 (function () {
   const FIREBASE_DB_URL = 'https://learn-chinese-12950-default-rtdb.asia-southeast1.firebasedatabase.app';
   const PROFILE_KEY = 'hsk1_kids_profile_v1';
+  const ALL_AVATARS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 
   const LB_TEXT = {
     vi: {
@@ -22,19 +23,19 @@
       lbYouBadge: 'Bạn',
       lbStageStat: (done, total) => `Màn ${done}/${total}`,
       lbWordsStat: (n) => `${n} từ`,
-      lbNotJoined: 'Bé chưa tham gia BXH. Đặt tên & chọn Avatar để lên bảng nhé!',
+      lbNotJoined: 'Chưa tham gia BXH. Đặt tên & chọn Avatar để lên bảng nhé!',
       lbJoinNow: '🚀 Tham gia BXH ngay',
       cheerBtn: (n) => (n > 0 ? `👏 ${n}` : '👏 Cổ vũ'),
       cheeredBtn: (n) => `👏 Đã cổ vũ (${n})`,
       myCheersBadge: (n) => `👏 ${n} cổ vũ`,
-      profileTitle: '👤 Hồ Sơ Của Bé',
-      profileSub: 'Tên và Avatar này sẽ hiện trên Bảng Xếp Hạng cùng các bạn trong lớp.',
-      nameLabel: 'Tên hoặc biệt danh của bé:',
+      profileTitle: '👤 Hồ Sơ Cá Nhân',
+      profileSub: 'Tên và Avatar này sẽ hiển thị trên Bảng Xếp Hạng cùng các bạn trong lớp.',
+      nameLabel: 'Tên hoặc biệt danh:',
       namePlaceholder: 'VD: Bông, Ken, Miu...',
-      nameRequired: 'Hãy nhập tên của bé trước khi lưu nhé!',
+      nameRequired: 'Hãy nhập tên trước khi lưu nhé!',
       avatarLabel: 'Chọn ảnh đại diện (Avatar):',
       uploadBtn: '📷 Tải ảnh từ máy lên',
-      uploadHint: 'Hoặc chọn nhân vật K-Pop bé đã mở khóa bên dưới:',
+      uploadHint: 'Hoặc chọn trong bộ sưu tập 15 Avatar có sẵn bên dưới:',
       uploadError: 'Không đọc được file ảnh này, bạn thử chọn ảnh khác nhé!',
       saveProfileBtn: '💾 Lưu & Lên Bảng Xếp Hạng',
       laterBtn: 'Để sau',
@@ -43,7 +44,7 @@
       minsAgo: (m) => `${m} phút trước`,
       hoursAgo: (h) => `${h} giờ trước`,
       daysAgo: (d) => `${d} ngày trước`,
-      stageLabel: (n) => `Màn ${n}`
+      avatarItemLabel: (n) => `Avatar ${n}`
     },
     en: {
       setupBannerTitle: 'Set Name & Avatar to join Class Ranking!',
@@ -75,7 +76,7 @@
       nameRequired: 'Please enter a name before saving!',
       avatarLabel: 'Choose Avatar:',
       uploadBtn: '📷 Upload Photo',
-      uploadHint: 'Or pick an unlocked K-Pop character below:',
+      uploadHint: 'Or pick from the 15 built-in avatars below:',
       uploadError: 'Could not load that photo. Please try another image!',
       saveProfileBtn: '💾 Save & Join Ranking',
       laterBtn: 'Later',
@@ -84,7 +85,7 @@
       minsAgo: (m) => `${m}m ago`,
       hoursAgo: (h) => `${h}h ago`,
       daysAgo: (d) => `${d}d ago`,
-      stageLabel: (n) => `Stage ${n}`
+      avatarItemLabel: (n) => `Avatar ${n}`
     }
   };
 
@@ -161,7 +162,7 @@
     if (typeof STAGE_IMAGES !== 'undefined' && STAGE_IMAGES[order]) {
       return STAGE_IMAGES[order];
     }
-    return './images/1.jpg';
+    return `./images/${order}.jpg`;
   }
 
   function getUnlockedStagesSafe() {
@@ -240,7 +241,6 @@
 
     let dirty = false;
 
-    // 1. Khởi tạo hoặc cập nhật tổng sao tích lũy
     if (profile.lifetimeStars === null || profile.lastObservedStars === null) {
       const spentStars = Array.isArray(st.vouchers)
         ? st.vouchers.reduce((sum, v) => sum + (Number(v.cost) || 0), 0)
@@ -250,7 +250,6 @@
       dirty = true;
     }
 
-    // 2. Khởi tạo hoặc làm mới sao theo tuần (sáng Thứ 2)
     if (!profile.weekKey || profile.weeklyStars === null) {
       profile.weekKey = curWeek;
       profile.weeklyStars = estimateThisWeekStarsFromLogs(st, profile.lifetimeStars || currentStars);
@@ -261,7 +260,6 @@
       dirty = true;
     }
 
-    // 3. Cộng sao mới kiếm được vào cả Tổng và Tuần này
     if (currentStars > profile.lastObservedStars) {
       const delta = currentStars - profile.lastObservedStars;
       profile.lifetimeStars += delta;
@@ -295,7 +293,7 @@
     };
   }
 
-  // ===== ĐỒNG BỘ FIREBASE (DÙNG PATCH ĐỂ GIỮ NGUYÊN LƯỢT CỔ VŨ TỪ CÁC BẠN) =====
+  // ===== ĐỒNG BỘ FIREBASE (PATCH ĐỂ GIỮ NGUYÊN LƯỢT CỔ VŨ) =====
   async function syncProfileToFirebase(force = false) {
     if (!profile.name || !profile.name.trim()) return false;
 
@@ -787,7 +785,7 @@
         color: #C4126B;
       }
 
-      /* Modal Hồ Sơ & Chọn Avatar */
+      /* Modal Hồ Sơ & Chọn 15 Avatar */
       .profile-modal-box {
         max-width: 470px;
         max-height: 90vh;
@@ -874,7 +872,7 @@
         object-fit: cover;
       }
       .avatar-char-btn span {
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         font-weight: 800;
         color: #463269;
       }
@@ -943,15 +941,14 @@
       subEl.textContent = `⭐ ${stats.stars} • ${lt().lbStageStat(stats.completedStages, stats.totalStages)} • ${lt().editProfileBtn}`;
       rankBtn.textContent = myCurrentRank ? lt().rankBtnWithPos(myCurrentRank) : lt().rankBtn;
     } else {
-      const unlocked = getUnlockedStagesSafe();
-      avatarEl.src = getStageImgSafe(unlocked[unlocked.length - 1] || 1);
+      avatarEl.src = getStageImgSafe(profile.avatarStage || 1);
       nameEl.textContent = lt().setupBannerTitle;
       subEl.textContent = lt().setupBannerBtn;
       rankBtn.textContent = lt().rankBtn;
     }
   }
 
-  // ===== MODAL BẢNG XẾP HẠNG LỚP (TOP TUẦN + TẤT CẢ + CỔ VŨ) =====
+  // ===== MODAL BẢNG XẾP HẠNG LỚP =====
   function ensureLeaderboardModal() {
     if ($id('modal-leaderboard')) return;
     const modal = document.createElement('div');
@@ -1022,7 +1019,7 @@
   }
 
   async function loadAndRenderLeaderboard() {
-    $id('lb-modal-title').innerHTML = `${lt().lbTitle}<span class="lb-version-pill">v2.1</span>`;
+    $id('lb-modal-title').innerHTML = `${lt().lbTitle}<span class="lb-version-pill">v2.1.1</span>`;
     $id('lb-modal-sub').textContent = lt().lbSubtitle;
     $id('btn-lb-edit-profile').textContent = profile.name ? lt().editProfileBtn : lt().setupBannerBtn;
     $id('btn-lb-refresh').textContent = lt().lbRefresh;
@@ -1142,7 +1139,7 @@
     });
   }
 
-  // ===== MODAL ĐẶT TÊN & CHỌN AVATAR =====
+  // ===== MODAL ĐẶT TÊN & CHỌN TRỌN BỘ 15 AVATAR =====
   function ensureProfileModal() {
     if ($id('modal-profile-setup')) return;
     const modal = document.createElement('div');
@@ -1213,12 +1210,9 @@
 
   function openProfileModal(isWelcome = false) {
     ensureProfileModal();
-    const unlocked = getUnlockedStagesSafe();
 
     draftAvatarType = profile.avatarType;
-    draftAvatarStage = unlocked.includes(profile.avatarStage)
-      ? profile.avatarStage
-      : (unlocked[unlocked.length - 1] || 1);
+    draftAvatarStage = ALL_AVATARS.includes(profile.avatarStage) ? profile.avatarStage : 1;
     draftAvatarData = profile.avatarData || '';
 
     $id('profile-modal-title').textContent = lt().profileTitle;
@@ -1243,21 +1237,20 @@
     const grid = $id('avatar-char-grid');
     grid.innerHTML = '';
 
-    const unlocked = getUnlockedStagesSafe();
-    unlocked.forEach((stageNum) => {
+    ALL_AVATARS.forEach((avatarNum) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'avatar-char-btn';
-      if (draftAvatarType === 'stage' && draftAvatarStage === stageNum) {
+      if (draftAvatarType === 'stage' && draftAvatarStage === avatarNum) {
         btn.classList.add('selected');
       }
       btn.innerHTML = `
-        <img src="${getStageImgSafe(stageNum)}" alt="Stage ${stageNum}" />
-        <span>${lt().stageLabel(stageNum)}</span>
+        <img src="${getStageImgSafe(avatarNum)}" alt="Avatar ${avatarNum}" onerror="this.src='./images/1.jpg'" />
+        <span>${lt().avatarItemLabel(avatarNum)}</span>
       `;
       btn.addEventListener('click', () => {
         draftAvatarType = 'stage';
-        draftAvatarStage = stageNum;
+        draftAvatarStage = avatarNum;
         renderUnlockedAvatarChoices();
         updateProfileDraftPreview();
       });
