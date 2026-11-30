@@ -1,4 +1,4 @@
-// ===== LEARN CHINESE HSK 1-2 - UPDATE 1.9.3 (FIX INFINITE OBSERVER FREEZE + FULL CLOUD SYNC) =====
+// ===== LEARN CHINESE HSK 1-2 - UPDATE 1.9.4 (FULL CLOUD SYNC: HSK 1 + HSK 2 PRACTICE/EXAM + 100 LIFE TOPICS) =====
 (function () {
   const FIREBASE_DB_URL = 'https://learn-chinese-12950-default-rtdb.asia-southeast1.firebasedatabase.app';
   const SYNC_META_KEY = 'hsk1_kids_sync_meta_v1';
@@ -16,17 +16,20 @@
     'hsk1_kids_parent_pro_v1',
     'hsk1_kids_podcast_v1',
     'hsk_level_gate_v1',
-    'hsk2_kids_lessons_v1'
+    'hsk2_kids_lessons_v1',
+    'hsk_life_topics_v1',
+    'hsk2_kids_practice_v1',
+    'hsk2_kids_exam_v1'
   ];
 
   const CS_TEXT = {
     vi: {
       parentBarTitle: '☁️ Sao lưu & Đồng bộ sang máy khác',
       parentBarSubLinked: (code, time) => `Mã: ${code} • Lưu lần cuối: ${time}`,
-      parentBarSubNone: 'Chưa liên kết mã — bấm để bảo vệ sao & tiến độ học HSK 1–2',
+      parentBarSubNone: 'Chưa liên kết mã — bấm để bảo vệ sao, HSK 1–2 & 100 Chủ đề',
       parentBarBtn: 'Mở ☁️',
       modalTitle: '☁️ Sao Lưu & Đồng Bộ Đám Mây',
-      modalSub: 'Dùng chung 1 Mã Gia Đình để giữ an toàn toàn bộ sao, tiến độ HSK 1 & HSK 2, từ đã tra, 10 bộ đề ôn, kết quả thi & chuyển dữ liệu sang iPhone/iPad khác.',
+      modalSub: 'Dùng chung 1 Mã Gia Đình để giữ an toàn toàn bộ sao, tiến độ HSK 1 & HSK 2 (bài học, 6 khu Practice, đề thi thử), 100 Chủ đề giao tiếp, từ đã tra & chuyển dữ liệu sang iPhone/iPad khác.',
       codeLabel: 'Mã Gia Đình của bạn (từ 6 ký tự, không dấu):',
       codePh: 'VD: BONG-2026 hoặc KEN0710',
       genCodeBtn: '🎲 Tạo mã ngẫu nhiên',
@@ -34,10 +37,21 @@
       copiedToast: '✓ Đã sao chép Mã Gia Đình!',
       btnBackup: '⬆️ Sao lưu máy này lên Mây',
       btnRestore: '⬇️ Tải dữ liệu từ Mây về máy này',
-      autoSyncLabel: '🔄 Tự động sao lưu ngầm khi kiếm thêm sao hoặc mở màn mới',
+      autoSyncLabel: '🔄 Tự động sao lưu ngầm khi kiếm thêm sao hoặc tiến độ thay đổi',
       localSummaryTitle: '📱 Dữ liệu hiện tại trên máy này:',
-      summaryLine: (name, stars, unlocked, words, dictCount, examPassed, hsk2Unlocked, hsk2Words) =>
-        `${name ? `Bé ${name} • ` : ''}⭐ ${stars} sao • HSK 1: ${unlocked}/15 màn (${words} từ) • ${dictCount} từ đã tra${examPassed > 0 ? ` • Đậu ${examPassed}/5 đề HSK 1` : ''}${hsk2Words > 0 || hsk2Unlocked > 1 ? ` • HSK 2: ${hsk2Unlocked}/15 màn (${hsk2Words} từ)` : ''}`,
+      summaryLine: (s) => {
+        const parts = [];
+        if (s.name) parts.push(`Bé ${s.name}`);
+        parts.push(`⭐ ${s.stars} sao`);
+        parts.push(`HSK 1: ${s.unlocked}/15 màn (${s.words} từ)`);
+        if (s.dictCount > 0) parts.push(`${s.dictCount} từ đã tra`);
+        if (s.examPassed > 0) parts.push(`Đậu ${s.examPassed}/5 đề HSK 1`);
+        if (s.hsk2Words > 0 || s.hsk2Unlocked > 1 || s.hsk2ExamPassed > 0) {
+          parts.push(`HSK 2: ${s.hsk2Unlocked}/15 màn (${s.hsk2Words} từ)${s.hsk2ExamPassed > 0 ? `, đậu ${s.hsk2ExamPassed}/5 đề` : ''}`);
+        }
+        if (s.topicsSpoken > 0) parts.push(`Topics: ${s.topicsSpoken} câu chuẩn`);
+        return parts.join(' • ');
+      },
       lastSyncNever: 'Chưa từng sao lưu',
       lastSyncAt: (t) => `☁️ Đã đồng bộ gần nhất: ${t}`,
       errInvalidCode: 'Mã Gia Đình cần có từ 6–32 ký tự (chỉ dùng chữ cái A–Z, số 0–9 và dấu gạch ngang).',
@@ -57,10 +71,10 @@
     en: {
       parentBarTitle: '☁️ Cloud Backup & Device Sync',
       parentBarSubLinked: (code, time) => `Code: ${code} • Last saved: ${time}`,
-      parentBarSubNone: 'Not linked yet — protect HSK 1–2 stars & progress across devices',
+      parentBarSubNone: 'Not linked yet — protect HSK 1–2 & 100 Topics progress across devices',
       parentBarBtn: 'Open ☁️',
       modalTitle: '☁️ Cloud Backup & Sync',
-      modalSub: 'Use one Family Code to safely back up stars, HSK 1 & HSK 2 progress, dictionary, review sets, exam results & transfer data to another iPhone/iPad.',
+      modalSub: 'Use one Family Code to safely back up stars, HSK 1 & HSK 2 progress (lessons, 6 Practice hubs, mock exams), 100 Real-Life Topics, dictionary & transfer data to another iPhone/iPad.',
       codeLabel: 'Your Family Code (6+ letters/numbers):',
       codePh: 'e.g. LILY-2026 or LEO0710',
       genCodeBtn: '🎲 Random Code',
@@ -70,8 +84,19 @@
       btnRestore: '⬇️ Restore From Cloud to This Device',
       autoSyncLabel: '🔄 Auto-backup quietly when stars or progress change',
       localSummaryTitle: '📱 Current data on this device:',
-      summaryLine: (name, stars, unlocked, words, dictCount, examPassed, hsk2Unlocked, hsk2Words) =>
-        `${name ? `${name} • ` : ''}⭐ ${stars} stars • HSK 1: ${unlocked}/15 stages (${words} words) • ${dictCount} searched${examPassed > 0 ? ` • Passed ${examPassed}/5 HSK 1 exams` : ''}${hsk2Words > 0 || hsk2Unlocked > 1 ? ` • HSK 2: ${hsk2Unlocked}/15 stages (${hsk2Words} words)` : ''}`,
+      summaryLine: (s) => {
+        const parts = [];
+        if (s.name) parts.push(s.name);
+        parts.push(`⭐ ${s.stars} stars`);
+        parts.push(`HSK 1: ${s.unlocked}/15 stages (${s.words} words)`);
+        if (s.dictCount > 0) parts.push(`${s.dictCount} searched`);
+        if (s.examPassed > 0) parts.push(`Passed ${s.examPassed}/5 HSK 1 exams`);
+        if (s.hsk2Words > 0 || s.hsk2Unlocked > 1 || s.hsk2ExamPassed > 0) {
+          parts.push(`HSK 2: ${s.hsk2Unlocked}/15 stages (${s.hsk2Words} words)${s.hsk2ExamPassed > 0 ? `, ${s.hsk2ExamPassed}/5 exams` : ''}`);
+        }
+        if (s.topicsSpoken > 0) parts.push(`Topics: ${s.topicsSpoken} mastered`);
+        return parts.join(' • ');
+      },
       lastSyncNever: 'Never backed up',
       lastSyncAt: (t) => `☁️ Last synced: ${t}`,
       errInvalidCode: 'Family Code must be 6–32 characters (letters A–Z, numbers 0–9, and hyphens only).',
@@ -190,6 +215,9 @@
     let examPassed = 0;
     let hsk2Unlocked = 1;
     let hsk2Words = 0;
+    let hsk2ExamPassed = 0;
+    let hsk2PracticeItems = 0;
+    let topicsSpoken = 0;
 
     try {
       if (bundleObj.hsk1_kids_pwa_v1) {
@@ -243,20 +271,65 @@
       }
     } catch (e) {}
 
-    return { name, stars, unlocked, words, dictCount, examPassed, hsk2Unlocked, hsk2Words };
+    try {
+      if (bundleObj.hsk2_kids_practice_v1) {
+        const hp = JSON.parse(bundleObj.hsk2_kids_practice_v1);
+        if (hp && typeof hp === 'object') {
+          hsk2PracticeItems =
+            Object.keys(hp.writeReps || {}).length +
+            Object.keys(hp.talkSpoken || {}).length +
+            Object.keys(hp.speakBest || {}).length +
+            Object.keys(hp.podListened || {}).length;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      if (bundleObj.hsk2_kids_exam_v1) {
+        const he = JSON.parse(bundleObj.hsk2_kids_exam_v1);
+        if (he && he.examResults && typeof he.examResults === 'object') {
+          hsk2ExamPassed = Object.values(he.examResults).filter((r) => r && r.passed).length;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      if (bundleObj.hsk_life_topics_v1) {
+        const lt = JSON.parse(bundleObj.hsk_life_topics_v1);
+        if (lt && lt.spoken && typeof lt.spoken === 'object') {
+          topicsSpoken = Object.keys(lt.spoken).length;
+        }
+      }
+    } catch (e) {}
+
+    return {
+      name,
+      stars,
+      unlocked,
+      words,
+      dictCount,
+      examPassed,
+      hsk2Unlocked,
+      hsk2Words,
+      hsk2ExamPassed,
+      hsk2PracticeItems,
+      topicsSpoken
+    };
   }
 
   function formatSummaryObj(s) {
-    return ct().summaryLine(
-      s.name,
-      s.stars,
-      s.unlocked,
-      s.words,
-      s.dictCount,
-      s.examPassed || 0,
-      s.hsk2Unlocked || 1,
-      s.hsk2Words || 0
-    );
+    return ct().summaryLine({
+      name: s.name || '',
+      stars: s.stars || 0,
+      unlocked: s.unlocked || 1,
+      words: s.words || 0,
+      dictCount: s.dictCount || 0,
+      examPassed: s.examPassed || 0,
+      hsk2Unlocked: s.hsk2Unlocked || 1,
+      hsk2Words: s.hsk2Words || 0,
+      hsk2ExamPassed: s.hsk2ExamPassed || 0,
+      topicsSpoken: s.topicsSpoken || 0
+    });
   }
 
   function hasMeaningfulProgress(s) {
@@ -266,7 +339,10 @@
       (s.words || 0) > 0 ||
       (s.examPassed || 0) > 0 ||
       (s.hsk2Unlocked || 1) > 1 ||
-      (s.hsk2Words || 0) > 0
+      (s.hsk2Words || 0) > 0 ||
+      (s.hsk2ExamPassed || 0) > 0 ||
+      (s.hsk2PracticeItems || 0) > 0 ||
+      (s.topicsSpoken || 0) > 0
     );
   }
 
@@ -299,7 +375,7 @@
 
     const payload = {
       updatedAt: Date.now(),
-      version: '1.9.3',
+      version: '1.9.4',
       summary,
       bundle: bundleStr
     };
@@ -540,7 +616,7 @@
   function renderCloudSyncModal() {
     const localSummary = extractSummaryFromBundleObj(collectAllLocalData());
 
-    $id('cs-modal-title').innerHTML = `${ct().modalTitle}<span class="cs-version-pill">v1.9.3</span>`;
+    $id('cs-modal-title').innerHTML = `${ct().modalTitle}<span class="cs-version-pill">v1.9.4</span>`;
     $id('cs-modal-sub').textContent = ct().modalSub;
     $id('cs-summary-title').textContent = ct().localSummaryTitle;
     $id('cs-summary-text').textContent = formatSummaryObj(localSummary);
@@ -674,7 +750,7 @@
     injectCloudSyncStyles();
     ensureParentSyncBanner();
 
-    // SỬA LỖI TREO: Chỉ theo dõi thuộc tính class của chính #modal-parent (tuyệt đối không dùng childList/subtree)
+    // Chỉ theo dõi class của chính #modal-parent (tránh vòng lặp treo máy)
     const parentModal = $id('modal-parent');
     if (parentModal) {
       const obs = new MutationObserver(() => {
