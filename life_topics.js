@@ -1,4 +1,4 @@
-// ===== LEARN CHINESE - UPDATE 3.1 (100 REAL-LIFE TOPICS HUB ENGINE) =====
+// ===== LEARN CHINESE - UPDATE 3.1.1 (COHESIVE DIALOGUE VIEW FOR 100 REAL-LIFE TOPICS) =====
 (function () {
   const LT_STORAGE_KEY = 'hsk_life_topics_v1';
   const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -18,18 +18,18 @@
 
   const LT_TEXT = {
     vi: {
-      heroTitle: '💬 Chủ Đề Giao Tiếp Thực Tế',
-      heroSub: (tCnt, sCnt, done) => `${tCnt} chủ đề mở sẵn (lộ trình 100 chủ đề) • ${sCnt} mẫu câu thực dụng • Đã đọc chuẩn ${done} câu`,
-      searchPh: 'Tìm chủ đề hoặc câu nói (cà phê, mặc cả, taxi, pinyin...)...',
+      heroTitle: '💬 Chủ Đề Hội Thoại Thực Tế',
+      heroSub: (tCnt, sCnt, done) => `${tCnt} tình huống hội thoại liền mạch (lộ trình 100 chủ đề) • ${sCnt} lượt thoại • Đã đọc chuẩn ${done} câu`,
+      searchPh: 'Tìm chủ đề hoặc câu thoại (cà phê, lẩu, dị ứng, pinyin...)...',
       catAll: (n) => `📚 Tất cả (${n})`,
       catFav: (n) => `⭐ Đã lưu (${n})`,
       cardMeta: (done, tot) => `${done}/${tot} câu chuẩn`,
-      emptySearch: 'Không tìm thấy chủ đề hoặc mẫu câu nào khớp!',
-      emptyFav: 'Bạn chưa lưu mẫu câu nào. Bấm biểu tượng ☆ ở từng câu để lưu nhanh nhé!',
-      favModalTitle: '⭐ Mẫu Câu Giao Tiếp Đã Lưu',
+      emptySearch: 'Không tìm thấy chủ đề hoặc câu thoại nào khớp!',
+      emptyFav: 'Bạn chưa lưu câu thoại nào. Bấm biểu tượng ☆ ở từng câu để lưu nhanh nhé!',
+      favModalTitle: '⭐ Câu Thoại Giao Tiếp Đã Lưu',
       prevTopic: '◀️ Chủ đề trước',
       nextTopic: 'Chủ đề tiếp ▶️',
-      autoStart: '▶️ Nghe cả bài',
+      autoStart: '▶️ Nghe cả đoạn',
       autoStop: '⏹️ Dừng phát',
       biOn: '🔊 Trung + Việt',
       biOff: '🔊 Chỉ Trung',
@@ -46,22 +46,22 @@
       sRetry: (p, h) => `💡 Đạt ${p}% (cần ≥ 80%). Máy nghe: "${h}". Đọc chậm rõ lại nhé!`,
       sNoSpeech: '🤔 Chưa nghe rõ giọng, bấm nút Đọc theo thử lại nhé!',
       sNoSupport: '⚠️ Trình duyệt này không hỗ trợ nhận diện giọng nói. Hãy bấm 🔊 Nghe và đọc nhẩm theo!',
-      rewardToast: '🌟 Xuất sắc! Bạn vừa đọc chuẩn thêm 5 câu giao tiếp thực tế (+2 ⭐)!',
-      searchResTitle: (n) => `🔍 Tìm thấy ${n} câu nói khớp trong các chủ đề:`
+      rewardToast: '🌟 Xuất sắc! Bạn vừa đọc chuẩn thêm 5 câu hội thoại (+2 ⭐)!',
+      searchResTitle: (n) => `🔍 Tìm thấy ${n} câu thoại khớp trong các chủ đề:`
     },
     en: {
-      heroTitle: '💬 Real-Life Chinese Topics',
-      heroSub: (tCnt, sCnt, done) => `${tCnt} unlocked topics (100-topic roadmap) • ${sCnt} practical phrases • ${done} mastered`,
-      searchPh: 'Search topics or phrases (café, market, taxi, pinyin...)...',
+      heroTitle: '💬 Real-Life Chinese Dialogues',
+      heroSub: (tCnt, sCnt, done) => `${tCnt} cohesive dialogues (100-topic roadmap) • ${sCnt} lines • ${done} mastered`,
+      searchPh: 'Search topics or dialogue lines (café, hotpot, allergy...)...',
       catAll: (n) => `📚 All (${n})`,
       catFav: (n) => `⭐ Saved (${n})`,
       cardMeta: (done, tot) => `${done}/${tot} mastered`,
-      emptySearch: 'No matching topics or phrases found!',
-      emptyFav: 'No saved phrases yet. Tap ☆ on any phrase to bookmark it!',
-      favModalTitle: '⭐ Saved Real-Life Phrases',
+      emptySearch: 'No matching topics or lines found!',
+      emptyFav: 'No saved lines yet. Tap ☆ on any line to bookmark it!',
+      favModalTitle: '⭐ Saved Real-Life Lines',
       prevTopic: '◀️ Prev Topic',
       nextTopic: 'Next Topic ▶️',
-      autoStart: '▶️ Auto-Play',
+      autoStart: '▶️ Play Dialogue',
       autoStop: '⏹️ Stop',
       biOn: '🔊 ZH + EN',
       biOff: '🔊 ZH Only',
@@ -78,23 +78,22 @@
       sRetry: (p, h) => `💡 ${p}% (need ≥ 80%). Heard: "${h}". Try speaking clearly!`,
       sNoSpeech: '🤔 Could not hear clearly, tap Speak to try again!',
       sNoSupport: '⚠️ Speech recognition unavailable here. Tap Listen and shadow aloud!',
-      rewardToast: '🌟 Awesome! 5 more real-life phrases mastered (+2 ⭐)!',
-      searchResTitle: (n) => `🔍 Found ${n} matching phrases across topics:`
+      rewardToast: '🌟 Awesome! 5 more real-life lines mastered (+2 ⭐)!',
+      searchResTitle: (n) => `🔍 Found ${n} matching lines across topics:`
     }
   };
 
   const HOMOPHONES = ['他她它', '的得地', '做坐', '在再', '么吗', '两俩'];
   const DIGITS_ZH = { '0': '零', '1': '一', '2': '二', '3': '三', '4': '四', '5': '五', '6': '六', '7': '七', '8': '八', '9': '九' };
 
-  let ltState = loadState();
+  let ltState = loadLtState();
   let activeCat = 'all';
   let searchQuery = '';
-  let modalMode = 'topic'; // 'topic' | 'fav'
+  let modalMode = 'topic';
   let activeTopicIdx = 0;
   let hideMeaning = false;
   let bilingualAuto = true;
 
-  // Audio & speech runtime
   let autoActive = false;
   let autoTimer = null;
   let playingSid = null;
@@ -120,7 +119,7 @@
     return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/ü/g, 'u').trim();
   }
 
-  function loadState() {
+  function loadLtState() {
     try {
       const raw = localStorage.getItem(LT_STORAGE_KEY);
       if (raw) {
@@ -135,7 +134,7 @@
     } catch (e) {}
     return { spoken: {}, favs: {}, voiceMode: 'auto', rewardMilestones: 0 };
   }
-  function saveState() {
+  function saveLtState() {
     localStorage.setItem(LT_STORAGE_KEY, JSON.stringify(ltState));
   }
 
@@ -221,12 +220,12 @@
       a.onerror = () => fin(false);
       a.src = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&le=zh`;
       a.playbackRate = slow ? 0.72 : 1.0;
-      wd = setTimeout(() => fin(false), Math.max(4500, text.length * 520 + 2600));
+      wd = setTimeout(() => fin(false), Math.max(4800, text.length * 520 + 2800));
       const p = a.play();
       if (p && p.catch) p.catch(() => fin(false));
     } catch (e) { fin(false); }
   }
-  function speakNative(text, langCode, rate, tok, cb) {
+  function speakNative(text, langCode, rate, pitch, tok, cb) {
     if (tok !== playTok || !('speechSynthesis' in window) || !text) { if (cb) cb(false); return; }
     const go = () => {
       if (tok !== playTok) return;
@@ -234,6 +233,7 @@
       const v = pickBestVoice(langCode);
       if (v) { u.voice = v; u.lang = v.lang || langCode; } else u.lang = langCode;
       u.rate = rate;
+      u.pitch = pitch || 1;
       const st = Date.now();
       let done = false;
       let wd = null;
@@ -245,7 +245,7 @@
       };
       u.onend = () => fin(Date.now() - st >= 120);
       u.onerror = () => fin(false);
-      wd = setTimeout(() => fin(true), Math.max(4000, text.length * 460 + 2200));
+      wd = setTimeout(() => fin(true), Math.max(4200, text.length * 460 + 2400));
       window.speechSynthesis.speak(u);
     };
     if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
@@ -253,21 +253,22 @@
       autoTimer = setTimeout(go, 70);
     } else go();
   }
-  function speakSmart(text, langCode, slow, tok, cb) {
+  function speakSmart(text, langCode, slow, side, tok, cb) {
     if (tok !== playTok) return;
     const isZh = String(langCode || '').toLowerCase().startsWith('zh');
+    const pitch = side === 'B' ? 0.9 : 1.08;
     if (!isZh) {
-      speakNative(text, langCode, 0.94, tok, () => { if (tok === playTok && cb) cb(); });
+      speakNative(text, langCode, 0.94, 1, tok, () => { if (tok === playTok && cb) cb(); });
       return;
     }
     const rate = slow ? 0.56 : 0.85;
     if (ltState.voiceMode === 'online' || !pickBestVoice('zh-CN')) {
       playOnlineZh(text, slow, tok, (ok) => {
         if (tok !== playTok) return;
-        if (ok) { if (cb) cb(); } else speakNative(text, 'zh-CN', rate, tok, () => { if (tok === playTok && cb) cb(); });
+        if (ok) { if (cb) cb(); } else speakNative(text, 'zh-CN', rate, pitch, tok, () => { if (tok === playTok && cb) cb(); });
       });
     } else {
-      speakNative(text, 'zh-CN', rate, tok, (ok) => {
+      speakNative(text, 'zh-CN', rate, pitch, tok, (ok) => {
         if (tok !== playTok) return;
         if (ok) { if (cb) cb(); } else playOnlineZh(text, slow, tok, () => { if (tok === playTok && cb) cb(); });
       });
@@ -280,7 +281,7 @@
     updateAutoBtn();
     const tok = ++playTok;
     highlightPlaying(s.id, false);
-    speakSmart(s.zh, 'zh-CN', slow, tok, () => {
+    speakSmart(s.zh, 'zh-CN', slow, s.side, tok, () => {
       if (tok === playTok) highlightPlaying(null, false);
     });
   }
@@ -315,20 +316,20 @@
       }
       const p = phrases[idx];
       highlightPlaying(p.id, true);
-      speakSmart(p.zh, 'zh-CN', false, tok, () => {
+      speakSmart(p.zh, 'zh-CN', false, p.side, tok, () => {
         if (!autoActive || tok !== playTok) return;
         if (bilingualAuto) {
           autoTimer = setTimeout(() => {
             if (!autoActive || tok !== playTok) return;
-            speakSmart(lang === 'en' ? p.en : p.vi, lang === 'en' ? 'en-US' : 'vi-VN', false, tok, () => {
+            speakSmart(lang === 'en' ? p.en : p.vi, lang === 'en' ? 'en-US' : 'vi-VN', false, p.side, tok, () => {
               if (!autoActive || tok !== playTok) return;
               idx += 1;
-              autoTimer = setTimeout(next, 680);
+              autoTimer = setTimeout(next, 620);
             });
-          }, 340);
+          }, 300);
         } else {
           idx += 1;
-          autoTimer = setTimeout(next, 850);
+          autoTimer = setTimeout(next, 750);
         }
       });
     }
@@ -374,10 +375,10 @@
     const ms = Math.floor(Object.keys(ltState.spoken).length / 5);
     if (ms > ltState.rewardMilestones) {
       ltState.rewardMilestones = ms;
-      saveState();
+      saveLtState();
       if (typeof state !== 'undefined' && state) {
         state.totalStars = (state.totalStars || 0) + 2;
-        if (typeof saveState === 'function') window.saveState && window.saveState();
+        if (typeof window.saveState === 'function') window.saveState();
         if (typeof updateHeaderUI === 'function') updateHeaderUI();
         if (typeof touchStudyStreak === 'function') touchStudyStreak();
       }
@@ -421,7 +422,7 @@
         const { score, heard } = scoreSpeech(phrase.zh, list);
         if (score >= 80) {
           ltState.spoken[phrase.id] = Date.now();
-          saveState();
+          saveLtState();
           feedbackMap[phrase.id] = { ok: true, text: tt().sPass(score) };
           if (typeof playSfx === 'function') playSfx('correct');
           grantMilestoneIfNeeded();
@@ -448,9 +449,10 @@
     }
   }
 
-  // ===== CHÈN CSS =====
+  // ===== CHÈN CSS (PHONG CÁCH HỘI THOẠI 2 VAI A / B) =====
   function injectStyles() {
-    if ($id('update-3-1-lt-styles')) return;
+    const old = $id('update-3-1-lt-styles');
+    if (old) old.remove();
     const style = document.createElement('style');
     style.id = 'update-3-1-lt-styles';
     style.textContent = `
@@ -521,40 +523,19 @@
         display: flex;
         flex-direction: column;
         gap: 4px;
-        position: relative;
         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.26);
         transition: transform 0.12s ease;
       }
       .lt-topic-card:active { transform: scale(0.96); }
       .lt-topic-card.all-done { border-color: #00E676; }
-      .lt-tc-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 4px;
-      }
+      .lt-tc-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
       .lt-tc-num {
-        font-size: 0.7rem;
-        font-weight: 900;
-        color: #00F0FF;
-        background: rgba(0, 240, 255, 0.14);
-        padding: 2px 7px;
-        border-radius: 999px;
+        font-size: 0.7rem; font-weight: 900; color: #00F0FF;
+        background: rgba(0, 240, 255, 0.14); padding: 2px 7px; border-radius: 999px;
       }
       .lt-tc-icon { font-size: 1.85rem; line-height: 1; }
-      .lt-tc-title {
-        font-size: 0.9rem;
-        font-weight: 900;
-        color: #FFFFFF;
-        line-height: 1.28;
-        margin-top: 3px;
-      }
-      .lt-tc-meta {
-        font-size: 0.73rem;
-        font-weight: 700;
-        color: #C7B8E8;
-        margin-top: auto;
-      }
+      .lt-tc-title { font-size: 0.9rem; font-weight: 900; color: #FFFFFF; line-height: 1.28; margin-top: 3px; }
+      .lt-tc-meta { font-size: 0.73rem; font-weight: 700; color: #C7B8E8; margin-top: auto; }
       .lt-topic-card.all-done .lt-tc-meta { color: #00E676; }
 
       .lt-search-box {
@@ -565,7 +546,7 @@
         color: #1E1038;
       }
 
-      /* Modal chi tiết 1 chủ đề */
+      /* Modal Hội thoại 2 vai */
       .lt-modal { z-index: 72; }
       .lt-modal-box {
         max-width: 520px;
@@ -573,39 +554,16 @@
         display: flex;
         flex-direction: column;
       }
-      .lt-nav-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        margin-bottom: 8px;
-      }
+      .lt-nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
       .lt-nav-btn {
-        border: 1.5px solid #DFCEF7;
-        background: #F6F0FF;
-        color: #1E1038;
-        font-size: 0.76rem;
-        font-weight: 900;
-        padding: 7px 10px;
-        border-radius: 10px;
-        cursor: pointer;
+        border: 1.5px solid #DFCEF7; background: #F6F0FF; color: #1E1038;
+        font-size: 0.76rem; font-weight: 900; padding: 7px 10px; border-radius: 10px; cursor: pointer;
       }
       .lt-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-      .lt-ctrls {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-        margin-bottom: 9px;
-      }
+      .lt-ctrls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 9px; }
       .lt-ctrl-btn {
-        border: 1.5px solid #DFCEF7;
-        background: #F7F2FF;
-        color: #1E1038;
-        font-size: 0.76rem;
-        font-weight: 800;
-        padding: 8px 6px;
-        border-radius: 11px;
-        cursor: pointer;
+        border: 1.5px solid #DFCEF7; background: #F7F2FF; color: #1E1038;
+        font-size: 0.76rem; font-weight: 800; padding: 8px 6px; border-radius: 11px; cursor: pointer;
       }
       .lt-ctrl-btn.primary { border: none; background: linear-gradient(135deg, #00B4D8, #0077B6); color: #FFFFFF; }
       .lt-ctrl-btn.stop { border: none; background: linear-gradient(135deg, #FF1744, #FF6D00); color: #FFFFFF; }
@@ -613,13 +571,8 @@
 
       .lt-toast {
         background: linear-gradient(135deg, #00C853, #00897B);
-        color: #FFFFFF;
-        font-size: 0.82rem;
-        font-weight: 900;
-        text-align: center;
-        padding: 8px 10px;
-        border-radius: 12px;
-        margin-bottom: 8px;
+        color: #FFFFFF; font-size: 0.82rem; font-weight: 900;
+        text-align: center; padding: 8px 10px; border-radius: 12px; margin-bottom: 8px;
       }
       .lt-phrase-list {
         overflow-y: auto;
@@ -633,41 +586,63 @@
         background: #FAF7FF;
         border: 1.5px solid #E3D2FA;
         border-radius: 16px;
-        padding: 11px 12px;
+        padding: 10px 12px;
       }
-      .lt-phrase-card.playing { border: 2.5px solid #00B4D8; background: #EEF9FF; }
-      .lt-phrase-card.mastered { border-color: #00C853; background: #F1FFF7; }
-      .lt-p-zh { font-size: 1.24rem; font-weight: 900; color: #1E1038; line-height: 1.28; cursor: pointer; }
-      .lt-p-py { font-size: 0.85rem; font-weight: 800; color: #C4126B; margin-top: 2px; }
-      .lt-p-mean { font-size: 0.88rem; font-weight: 800; color: #463269; margin-top: 4px; line-height: 1.35; }
+      .lt-phrase-card.side-A {
+        border-left: 5px solid #FF2E93;
+        background: #FFF7FC;
+        margin-right: 10px;
+      }
+      .lt-phrase-card.side-B {
+        border-left: 5px solid #00B4D8;
+        background: #F2FAFF;
+        margin-left: 10px;
+      }
+      .lt-phrase-card.playing {
+        border: 2.5px solid #FFB703 !important;
+        background: #FFFBEA !important;
+        box-shadow: 0 4px 14px rgba(255, 183, 3, 0.24);
+      }
+      .lt-phrase-card.mastered {
+        border-color: #00C853;
+      }
+      .lt-speaker-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+      .lt-speaker-pill {
+        font-size: 0.72rem;
+        font-weight: 900;
+        padding: 2px 9px;
+        border-radius: 999px;
+      }
+      .lt-speaker-pill.A { background: #FFE3F1; color: #C4126B; }
+      .lt-speaker-pill.B { background: #DCF4FF; color: #0077B6; }
+
+      .lt-p-zh { font-size: 1.2rem; font-weight: 900; color: #1E1038; line-height: 1.3; cursor: pointer; }
+      .lt-p-py { font-size: 0.84rem; font-weight: 800; color: #C4126B; margin-top: 2px; }
+      .lt-p-mean { font-size: 0.86rem; font-weight: 800; color: #463269; margin-top: 4px; line-height: 1.35; }
       .lt-blur { filter: blur(5px); user-select: none; cursor: pointer; }
       .lt-p-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
       .lt-act {
-        border: none;
-        border-radius: 10px;
-        padding: 7px 10px;
-        font-size: 0.78rem;
-        font-weight: 800;
-        cursor: pointer;
+        border: none; border-radius: 10px; padding: 6px 10px;
+        font-size: 0.77rem; font-weight: 800; cursor: pointer;
       }
       .lt-act.l { background: #E4F7FF; color: #0077B6; }
       .lt-act.s { background: #FFF2DC; color: #B45309; }
       .lt-act.m { background: #FFE6F2; color: #C4126B; }
       .lt-act.m.on { background: #FF1744; color: #FFFFFF; }
       .lt-ok-pill {
-        margin-left: auto;
-        font-size: 0.72rem;
-        font-weight: 900;
-        color: #008A45;
-        background: #DFF8EA;
-        padding: 3px 8px;
-        border-radius: 999px;
+        margin-left: auto; font-size: 0.72rem; font-weight: 900;
+        color: #008A45; background: #DFF8EA; padding: 3px 8px; border-radius: 999px;
       }
     `;
     document.head.appendChild(style);
   }
 
-  // ===== RENDER TAB TOPICS TRONG #view-map =====
   function ensurePanel() {
     const viewMap = $id('view-map');
     if (!viewMap) return false;
@@ -690,7 +665,6 @@
     const totalDone = Object.keys(ltState.spoken).length;
     const favCount = Object.keys(ltState.favs).length;
 
-    // Xây thanh nhóm chủ đề hiện có
     const presentCats = [];
     bank.forEach((tp) => {
       if (tp.cat && !presentCats.includes(tp.cat)) presentCats.push(tp.cat);
@@ -719,7 +693,6 @@
       return inTitle || inPhrases;
     });
 
-    // Nếu người dùng đang gõ từ khóa, hiện thêm danh sách các câu khớp trực tiếp
     let matchedPhrases = [];
     if (q.length >= 2) {
       bank.forEach((tp, tIdx) => {
@@ -782,10 +755,7 @@
     panel.querySelectorAll('.lt-cat-pill').forEach((b) => {
       b.addEventListener('click', () => {
         const c = b.dataset.cat;
-        if (c === '__fav') {
-          openFavModal();
-          return;
-        }
+        if (c === '__fav') { openFavModal(); return; }
         activeCat = c;
         renderPanel();
       });
@@ -815,7 +785,6 @@
     }
   }
 
-  // ===== MODAL XEM & LUYỆN 1 CHỦ ĐỀ =====
   function ensureModal() {
     if ($id('modal-life-topic')) return;
     const modal = document.createElement('div');
@@ -853,7 +822,6 @@
       $id('modal-life-topic').classList.add('hidden');
       renderPanel();
     });
-
     $id('lt-btn-prev-tp').addEventListener('click', () => {
       if (activeTopicIdx > 0) { stopAudioAndAuto(); activeTopicIdx -= 1; renderModal(); }
     });
@@ -870,7 +838,7 @@
     });
     $id('lt-btn-voice').addEventListener('click', () => {
       ltState.voiceMode = ltState.voiceMode === 'online' ? 'auto' : 'online';
-      saveState();
+      saveLtState();
       renderModalControls();
     });
     $id('lt-btn-hide').addEventListener('click', () => {
@@ -955,6 +923,8 @@
 
     renderModalControls();
     renderModalPhrases();
+    const listEl = $id('lt-phrase-list');
+    if (listEl) listEl.scrollTop = 0;
   }
 
   function renderModalPhrases() {
@@ -974,19 +944,22 @@
       const isFav = !!ltState.favs[p.id];
       const isRec = activeRecId === p.id;
       const fb = feedbackMap[p.id];
+      const side = p.side === 'B' ? 'B' : 'A';
+      const speakerLabel = p.speaker ? (lang === 'en' ? p.speaker.en : p.speaker.vi) : '';
 
       const card = document.createElement('div');
-      card.className = 'lt-phrase-card' + (isDone ? ' mastered' : '') + (playingSid === p.id ? ' playing' : '');
+      card.className = `lt-phrase-card side-${side}` + (isDone ? ' mastered' : '') + (playingSid === p.id ? ' playing' : '');
       card.dataset.sid = p.id;
       card.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-          <div style="min-width:0;flex:1;">
-            <div class="lt-p-zh"><span style="font-size:0.78rem;color:#8474A6;margin-right:4px;">${idx + 1}.</span>${esc(p.zh)}</div>
-            <div class="lt-p-py dt-py${hideMeaning ? ' lt-blur' : ''}">${esc(p.py)}</div>
-            <div class="lt-p-mean${hideMeaning ? ' lt-blur' : ''}">${esc(lang === 'en' ? p.en : p.vi)}</div>
-          </div>
-          <button class="lt-fav-btn" style="border:none;background:transparent;font-size:1.25rem;cursor:pointer;padding:2px;" type="button">${isFav ? '⭐' : '☆'}</button>
+        <div class="lt-speaker-row">
+          ${speakerLabel
+            ? `<span class="lt-speaker-pill ${side}">#${idx + 1} • ${esc(speakerLabel)}</span>`
+            : `<span style="font-size:0.74rem;font-weight:900;color:#8474A6;">#${idx + 1}</span>`}
+          <button class="lt-fav-btn" style="border:none;background:transparent;font-size:1.2rem;cursor:pointer;padding:0 2px;" type="button">${isFav ? '⭐' : '☆'}</button>
         </div>
+        <div class="lt-p-zh">${esc(p.zh)}</div>
+        <div class="lt-p-py dt-py${hideMeaning ? ' lt-blur' : ''}">${esc(p.py)}</div>
+        <div class="lt-p-mean${hideMeaning ? ' lt-blur' : ''}">${esc(lang === 'en' ? p.en : p.vi)}</div>
         <div class="lt-p-acts">
           <button class="lt-act l" type="button">${tt().btnListen}</button>
           <button class="lt-act s" type="button">${tt().btnSlow}</button>
@@ -1003,7 +976,7 @@
       card.querySelector('.lt-fav-btn').addEventListener('click', () => {
         if (ltState.favs[p.id]) delete ltState.favs[p.id];
         else ltState.favs[p.id] = Date.now();
-        saveState();
+        saveLtState();
         renderModalPhrases();
         renderPanel();
       });
